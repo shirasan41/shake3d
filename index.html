@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
 </head>
 <body>
+<script>if(location.protocol==="file:"&&!location.search) location.replace(location.href.split("#")[0]+"?hands&plan=mb");</script>
 
 <style>
   :root{
@@ -5956,6 +5957,401 @@ addEventListener('resize',()=>{
 </script>
 
 <script>
+
+/* ===== 丸天産業 B案（2026.12.11 図面 ID-01・品番表・詳細資料）を3Dにしたもの（12/12 白川さん依頼） =====
+   ・?hands&plan=mb で開くと、左のパネルに「配置案」の切り替えが出る（shake hands案 ⇄ 丸天B案）
+   ・図面の座標は、窓側の柱列（芯々314cm）と4連モニターの位置で合わせた（1pt＝3.692cm）
+   ・品番・寸法・定価は各メーカーのカタログ・取説・販売店ページで確認（12/12）。不明は不明と書く */
+(function(){
+  const MBM=(c,r=.7,e={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:r},e));
+  const bx=(g,w,h,d,x,y,z,m,ry=0)=>{ const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m); o.position.set(x,y,z); o.rotation.y=ry; g.add(o); return o; };
+  const cy=(g,r0,r1,h,x,y,z,m,seg=24)=>{ const o=new THREE.Mesh(new THREE.CylinderGeometry(r0,r1,h,seg),m); o.position.set(x,y,z); g.add(o); return o; };
+  const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+  const cast=(g,pts,r=2.4)=>{ const cm=MBM(0x7A7A7A,.5); pts.forEach(p=>{ const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,2,10),cm); c.rotation.z=Math.PI/2; c.position.set(p[0],r,p[1]); g.add(c); }); };
+  const ext=(g,shape,t,y,m)=>{ const geo=new THREE.ExtrudeGeometry(shape,{depth:t,bevelEnabled:false,curveSegments:40}); geo.rotateX(Math.PI/2); const o=new THREE.Mesh(geo,m); o.position.y=y+t; g.add(o); return o; };
+  const OAK=0xCFAE7E, WHITE=0xF3F2EE, BLACKC=0x2A2A2A;
+  function ann(r0,r1,a0,a1){ const s=new THREE.Shape(); s.absarc(0,0,r1,a0,a1,true); s.absarc(0,0,r0,a1,a0,false); s.closePath(); return s; }
+  function rect(x0,z0,x1,z1){ const s=new THREE.Shape(); s.moveTo(x0,z0); s.lineTo(x1,z0); s.lineTo(x1,z1); s.lineTo(x0,z1); s.closePath(); return s; }
+  function txtTex(t,bg,fg,font){ const c=document.createElement('canvas'); c.width=256; c.height=256; const x=c.getContext('2d'); x.fillStyle=bg; x.fillRect(0,0,256,256);
+    x.fillStyle=fg; x.font=font||"900 190px 'Arial Rounded MT Bold','Hiragino Sans',sans-serif"; x.textAlign='center'; x.textBaseline='middle'; x.fillText(t,128,140); const tx=new THREE.CanvasTexture(c); tx.anisotropy=4; return tx; }
+
+  // 椅子（座の前＝ローカル -z、背もたれ＝+z。既存の椅子と同じ向き）
+  function chair(g,o){ const W=o.w, D=o.d, SH=o.sh, fr=MBM(o.frame,.4,{metalness:.2}), sh=MBM(o.shell,.55), seatM=MBM(o.seat||o.shell,.9);
+    bx(g,W-8,6,D-12,0,SH-3,-2,seatM);   // 座
+    if(o.legs==='caster5'){ cy(g,2.2,2.2,SH-14,0,(SH-14)/2+8,0,fr,10); for(let k=0;k<5;k++){ const a=k*Math.PI*2/5; tube(V(0,8,0),V(Math.sin(a)*26,4,Math.cos(a)*26),1.4,fr,g); } cast(g,[0,1,2,3,4].map(k=>[Math.sin(k*Math.PI*2/5)*26,Math.cos(k*Math.PI*2/5)*26]),2.6); }
+    else { const c=o.legs==='caster4'; [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>tube(V(a*(W/2-8),SH-6,b*(D/2-10)),V(a*(W/2-5),c?5:0,b*(D/2-6)),1.1,fr,g)); if(c) cast(g,[[-W/2+5,-D/2+6],[W/2-5,-D/2+6],[-W/2+5,D/2-6],[W/2-5,D/2-6]],2.4); }
+    // 背：ラウンドの樹脂シェル（円筒の一部）
+    const bh=o.h-SH-2; const geo=new THREE.CylinderGeometry(W/2-3,W/2-3,bh,24,1,true,-Math.PI*0.42,Math.PI*0.84); const b=new THREE.Mesh(geo,o.mesh?MBM(o.shell,.8,{transparent:true,opacity:.75,side:THREE.DoubleSide}):MBM(o.shell,.55,{side:THREE.DoubleSide}));
+    b.scale.z=0.45; b.position.set(0,SH+bh/2,D/2-14); g.add(b);
+    if(o.uph){ const u=new THREE.Mesh(new THREE.CylinderGeometry(W/2-5,W/2-5,bh-8,24,1,true,-Math.PI*0.38,Math.PI*0.76),MBM(o.seat,.95,{side:THREE.DoubleSide})); u.scale.z=0.42; u.position.set(0,SH+bh/2,D/2-15.5); g.add(u); }
+    if(o.arm){ [-1,1].forEach(a=>{ tube(V(a*(W/2-4),SH-2,-D/2+12),V(a*(W/2-4),o.arm,-D/2+14),1.1,fr,g); tube(V(a*(W/2-4),o.arm,-D/2+14),V(a*(W/2-4),o.arm,D/2-14),1.1,fr,g); }); }
+  }
+
+  const MBNB={
+    // 造作のL型ベンチ（R1800のカーブ＋直線、背の上に植栽。H1200）。原点＝カーブの中心、r=0のまま置く
+    mb_lbench(g,s){ const seatM=MBM(OAK,.6), cush=MBM(0x8C6F4E,.95), backM=MBM(0xF4F3EF,.55), green=MBM(0x5E9A45,.9), green2=MBM(0x7FB35A,.9), soil=MBM(0x5A4632,1);
+      const L=376, LEG=126;   // 直線部（南へ）と、端の脚（西へ）の長さ
+      const part=(r0,r1,h,m,y0=0)=>{ ext(g,ann(r0,r1,0,-Math.PI/2),h,y0,m); ext(g,rect(r0,0,r1,L),h,y0,m); ext(g,rect(-LEG,-r1,0,-r0),h,y0,m); };
+      part(88,135,38,seatM); part(90,133,5,cush,38);               // 座（SH約43）
+      // 背：奥が抜けて見える白い格子の棚（12/11 打ち合わせ「造作の棚は奥が抜けて見える仕様」）＋上に植栽のプランター
+      [0,37,74].forEach(y=>part(135,189,2.5,backM,y)); part(135,189,10,backM,104); part(140,184,6,soil,112);
+      const post=(x,z)=>bx(g,2.5,104,2.5,x,52,z,backM);
+      for(let a=0;a<=90;a+=15){ const t=-a*Math.PI/180; [137,187].forEach(r=>post(Math.cos(t)*r,Math.sin(t)*r)); }
+      for(let z=40;z<=L;z+=42) [137,187].forEach(r=>post(r,Math.min(z,L-1.5)));
+      for(let x=-40;x>=-LEG;x-=42) [137,187].forEach(r=>post(Math.max(x,-LEG+1.5),-r));
+      [137,187].forEach(r=>post(-LEG+1.5,-r));
+      const bk=[0xC96A3A,0x3B5B8C,0x7A9E5B,0xE3C04A].map(c=>MBM(c,.8));
+      [[30,37],[140,0],[250,37],[320,74]].forEach(([z,y0],n)=>{ for(let i=0;i<5;i++){ const h=22+((i*5+n)%9); bx(g,26,h,2.4,162,y0+2.5+h/2,z+i*3.2,bk[(i+n)%4]); } });   // 棚に本や成果物
+      // 植栽（背の上）
+      const leaf=new THREE.IcosahedronGeometry(9,0); let k=0;
+      const put=(x,z)=>{ const o=new THREE.Mesh(leaf,(k++%2)?green:green2); o.position.set(x,124+((k*7)%5),z); o.scale.set(1,0.8+((k*3)%4)/10,1); g.add(o); };
+      for(let a=0;a<=90;a+=7){ const t=-a*Math.PI/180; put(Math.cos(t)*162,Math.sin(t)*162); }
+      for(let z=12;z<L;z+=16) put(162,z);
+      for(let x=-12;x>-LEG;x-=16) put(x,-162);
+      // 立体サイン「shake」：カーブの外側の格子に、文字を浮かせて取り付ける（向こうが透けて見える）
+      const sc=document.createElement('canvas'); sc.width=1024; sc.height=256; const sx=sc.getContext('2d');
+      sx.font="800 210px 'Arial Rounded MT Bold','Hiragino Sans',sans-serif"; sx.textAlign='center'; sx.textBaseline='middle';
+      const mkTex=col=>{ sx.clearRect(0,0,1024,256); sx.fillStyle=col; sx.fillText('shake',512,140); const t=new THREE.CanvasTexture(sc); t.anisotropy=4; t.needsUpdate=true; return t; };
+      const signM=new THREE.MeshStandardMaterial({map:mkTex('#2E7D32'),transparent:true,alphaTest:0.4,roughness:.5,side:THREE.FrontSide});
+      const sideM=new THREE.MeshStandardMaterial({map:mkTex('#1B4D1F'),transparent:true,alphaTest:0.4,roughness:.7});
+      const th0=Math.PI*0.5+Math.PI/16, thL=Math.PI*3/8;   // カーブの中央あたり（約68°の幅）
+      for(let k=0;k<6;k++){ const r=193-k*0.7; const geo=new THREE.CylinderGeometry(r,r,42,48,1,true,th0,thL); const o=new THREE.Mesh(geo,k===0?signM:sideM); o.position.y=78; g.add(o); }   // 6枚重ねて厚み4cmの文字に
+      g.userData.noSnap=true; },
+    // コクヨ Franka 円形天板・単柱脚 φ600×H720（天板ナチュラルオーク・脚ホワイト）
+    mb_round(g,s){ const t=cy(g,30,30,2.5,0,70.75,0,MBM(OAK,.55),40); const w=MBM(WHITE,.35,{metalness:.2}); cy(g,2.6,2.6,66,0,37,0,w,14); cy(g,22,23,2,0,1,0,w,32); cy(g,10,10,2,0,68.5,0,w,20); },
+    // イトーキ フロウラウンジ テーブル&ベンチ 両面 W1400（LAZ-14RM-T122）1400×1730×720・ベンチ座420。黒フレーム＋トリニティーオーク
+    mb_picnic(g,s){ const top=MBM(0xC9A273,.6), fr=MBM(BLACKC,.5,{metalness:.3}); const W=140;
+      bx(g,W,3,90,0,70.5,0,top); [-1,1].forEach(z=>bx(g,W,3,35,0,40.5,z*69,top));
+      [-1,1].forEach(x=>{ const X=x*(W/2-14); tube(V(X,69,-30),V(X,0,-60),1.6,fr,g); tube(V(X,69,30),V(X,0,60),1.6,fr,g); tube(V(X,39,-86),V(X,39,86),1.6,fr,g); tube(V(X,69,-38),V(X,69,38),1.6,fr,g); });
+      tube(V(-W/2+14,20,0),V(W/2-14,20,0),1.4,fr,g); },
+    // 造作のロゴスツール（ブロック状、s・h・a・k・e）
+    mb_logo(g,s){ const L=s.letter, col={s:'#E8912D',h:'#2E7D32',a:'#2F86C3',k:'#C0392B',e:'#8E44AD'}[L]||'#2E7D32';
+      const side=new THREE.MeshStandardMaterial({map:txtTex(L,'#E2C79A','#7A5230'),roughness:.75}), topM=new THREE.MeshStandardMaterial({map:txtTex(L,'#E2C79A','#7A5230'),roughness:.75});   // 木に1文字ずつ彫る（12/11の打ち合わせ）
+      const o=new THREE.Mesh(new THREE.BoxGeometry(44,44,44),[side,side,topM,MBM(0xC9A273),side,side]); o.position.y=22; g.add(o); },
+    // 造作の収納スツール（上下分割・SH400・クッション座。ふだんはL型ベンチの脚部に収納）
+    mb_store(g,s){ const c=[0xC0643E,0x4A3B32,0xE0A030][(window.__mbS=((window.__mbS||0)+1)%3)];
+      bx(g,42,34,42,0,17,0,MBM(0xD8B98C,.7)); bx(g,40,6,40,0,37,0,MBM(c,.95)); bx(g,42.4,0.8,42.4,0,20,0,MBM(0xB08A5A,.7)); },
+    // コクヨ リージョン アジャスタブルカウンター（IRG-D1804MT系 1790×558×720）＋両端のアジャスト天板（IRGA-T0305L/R）で柱間をふさぐ
+    mb_counter(g,s){ const top=MBM(0xB98B5A,.6), fr=MBM(BLACKC,.45,{metalness:.3});
+      bx(g,s.w,2.5,s.d,0,70.75,0,top); bx(g,s.w-1,0.6,s.d+0.2,0,69.2,0,fr);
+      [-1,1].forEach(x=>{ const X=x*(179/2-3); bx(g,3,68,4,X,34,-s.d/2+5,fr); bx(g,3,68,4,X,34,s.d/2-5,fr); bx(g,3,3,s.d-8,X,66,0,fr); bx(g,3,3,s.d-8,X,1.5,0,fr); });
+      bx(g,170,8,14,0,62,s.d/2-12,fr); },   // 配線トレー
+    // コクヨ Liite ラウンド キャスター脚（K16-W21CU）535×505×790 SH445
+    mb_liiteC(g,s){ chair(g,{w:s.w,d:s.d,h:s.h,sh:44.5,frame:WHITE,shell:0xE3D6C0,seat:0xD9C7A8,legs:'caster4'}); },
+    // コクヨ Liite ラウンド 4本脚・背クッション（K16-W02CZ）545×515×800 SH445
+    mb_liite4(g,s){ chair(g,{w:s.w,d:s.d,h:s.h,sh:44.5,frame:WHITE,shell:0xD7D9D8,seat:0xB9BDB8,legs:'4',uph:true}); },
+    // オカムラ SPRINT チームワゴン（MT30AA-Z721）700×450×790 ブラック：前面にホワイトボード。info shelf として使う
+    mb_wagon(g,s){ const k=MBM(0x26282B,.5), wb=MBM(0xF7F7F5,.25);
+      bx(g,70,4,45,0,77,0,k); bx(g,70,3,45,0,8,0,k); [-1,1].forEach(x=>bx(g,3,70,45,x*33.5,42,0,k)); bx(g,64,2,40,0,40,0,k);
+      bx(g,66,60,1.5,0,44,-23.5,wb); const fc=[0xE8912D,0x2F86C3,0x7FB35A,0xE3C04A];
+      for(let i=0;i<4;i++) bx(g,13,18,0.4,-22+i*15,52,-24.4,MBM(fc[i],.8));
+      for(let i=0;i<5;i++) bx(g,1.2,55,40,-25+i*12,38,3,MBM(0xEDEDEA,.4));   // 中にしまったボード
+      cast(g,[[-30,-18],[30,-18],[-30,18],[30,18]],3); },
+    // 造作の可動テーブル（半分）335×167.5×720。長辺の中央に半円の切り欠き（R840）＝2台を向かい合わせると中央に木が入る
+    mb_half(g,s){ const W=s.w/2, D=s.d/2, R=84; const sh=new THREE.Shape(); sh.moveTo(-W,-D); sh.lineTo(W,-D); sh.lineTo(W,D); sh.lineTo(R,D); sh.absarc(0,D,R,0,Math.PI,true); sh.lineTo(-W,D); sh.closePath();
+      ext(g,sh,3,69,MBM(0xD2AE7C,.55)); bx(g,0.6,0.4,D*2-R-0.5,0,72.2,-R/2,MBM(0x8C6F4E,.6));   // 2枚の天板の継ぎ目
+      const m=MBM(0x3A3A3A,.5,{metalness:.3}); const P=[[-W+6,-D+6],[W-6,-D+6],[-W+6,D-6],[W-6,D-6],[-R-8,D-6],[R+8,D-6]];
+      P.forEach(p=>tube(V(p[0],69,p[1]),V(p[0],5,p[1]),1.6,m,g)); cast(g,P,2.6); },
+    // シンボルツリー（キャスター付きの鉢）
+    mb_tree(g,s){ cy(g,26,22,46,0,26,0,MBM(0x5C5C58,.8),28); cy(g,24,24,2,0,49,0,MBM(0x4A3B2C,1),24); cast(g,[[-15,-15],[15,-15],[-15,15],[15,15]],3);
+      const tr=MBM(0x7A5A3A,.9); tube(V(0,48,0),V(4,150,-3),4,tr,g); tube(V(2,110,0),V(-30,165,12),2.2,tr,g); tube(V(3,120,0),V(32,170,-10),2.2,tr,g);
+      const lf=[MBM(0x4F8A3C,.9),MBM(0x6FA34E,.9),MBM(0x3F7A33,.9)]; [[0,190,0,42],[-38,170,14,30],[36,172,-12,30],[18,205,24,26],[-20,208,-20,26],[30,150,30,22],[-30,150,-28,22]].forEach((p,i)=>{ const o=new THREE.Mesh(new THREE.IcosahedronGeometry(p[3],1),lf[i%3]); o.position.set(p[0],p[1],p[2]); g.add(o); }); },
+    // イトーキ inova：セーブボード天板 BBE-099WW（900×900・書ける白い天板）＋テーブルフレーム BMS-0997TF-W9（片側キャスター）
+    mb_inovaT(g,s){ bx(g,90,2.2,90,0,70.9,0,MBM(0xFBFBF9,.25)); const fr=MBM(WHITE,.4,{metalness:.2});
+      [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>tube(V(a*42,69.8,b*42),V(a*42,6,b*42),1.6,fr,g)); tube(V(-42,64,-42),V(42,64,-42),1.2,fr,g); tube(V(-42,64,42),V(42,64,42),1.2,fr,g);
+      cast(g,[[-42,42],[42,42]],3.7); },
+    // イトーキ イプサチェア（KLD110 背メッシュ）597×620×880 SH410・キャスター・白
+    mb_ipsa(g,s){ chair(g,{w:s.w,d:s.d,h:s.h,sh:41,frame:WHITE,shell:0xF0F0EC,seat:0xC9CCC8,legs:'caster4',mesh:true}); },
+    // イトーキ inova ボード土台 BMS-066BC-W9W9（620×580×1120）。中にセーブボード、両面にボード（BMS-0906 900×600 などを想定）
+    mb_inovaB(g,s){ const fr=MBM(WHITE,.4,{metalness:.2}), sh=MBM(0xF6F6F3,.5), wb=MBM(0xFDFDFB,.2);
+      [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>bx(g,2.5,112,2.5,a*30,56,b*27.5,fr)); [8,56,110].forEach(y=>bx(g,62,2.2,58,0,y,0,sh));
+      for(let i=0;i<6;i++) bx(g,1.2,44,52,-22+i*9,32,0,MBM(0xF2F2EE,.3));
+      [-1,1].forEach(z=>{ bx(g,94,62,2.2,0,82,z*31.5,wb); bx(g,94.6,62.6,0.8,0,82,z*30.2,MBM(0xBFC3C6,.4)); });
+      cast(g,[[-26,-24],[26,-24],[-26,24],[26,24]],3); },
+    // コクヨ Any ミーティングチェア 肘付・キャスター（K01-Z211CU）560×500×780 SH435
+    mb_anyC(g,s){ chair(g,{w:s.w,d:s.d,h:s.h,sh:43.5,frame:0xD8D0C4,shell:0xE4DDD2,seat:0xCFC5B6,legs:'caster4',arm:64}); },
+    // コクヨ Any Table 長方形 ミドル（TAN-MK1507）1500×750×720 ホワイトブラウン・片側キャスター
+    mb_anyT(g,s){ const c=MBM(0xE4DDD2,.45); bx(g,150,1.9,75,0,71,0,c); const P=[[-68,-30],[68,-30],[-68,30],[68,30]]; P.forEach(p=>tube(V(p[0],70,p[1]),V(p[0],5,p[1]),1.43,c,g)); cast(g,[[-68,-30],[-68,30]],2); },
+    // 造作のサプライ棚（脚部オープン：下にバケツ型スツールも入る）125×60×180
+    mb_supply(g,s){ const w=MBM(0xD8B98C,.7), bm=[0xF2F1EC,0xC96A3A,0x3B5B8C,0x7A9E5B,0xE3C04A];
+      [-1,1].forEach(x=>bx(g,3,180,60,x*61,90,0,w)); [60,100,140,178].forEach(y=>bx(g,122,2.5,58,0,y,0,w)); bx(g,122,180,1.5,0,90,29,MBM(0xEDEBE5,.8));
+      for(let y of [62,102,142]) for(let i=0;i<4;i++) bx(g,24,20+((i*5)%9),34,-44+i*29,y+12,-6,MBM(bm[(i+y)%5],.8));
+      [-30,30].forEach(x=>cy(g,21,22,43,x,21.5,0,MBM([0xB5322C,0x33518C][x>0?1:0],.85),24)); }
+  };
+  Object.assign(NB,MBNB);
+  const P=(id,name,w,d,h,color,extra)=>PALETTE.push(Object.assign({id,name,w,d,h,color,qty:99,isNew:true,nb:id},extra||{}));
+  P('mb_lbench','【B案・造作】L型ベンチ（R1800・H1200・植栽つき）',190,560,124,OAK);
+  P('mb_round','【B案】コクヨ Franka 円形テーブル φ600（TFK-SC0606MM）',60,60,72,OAK);
+  P('mb_picnic','【B案】イトーキ フロウラウンジ テーブル&ベンチ W1400（LAZ-14RM-T122）',140,173,72,0xC9A273);
+  ['s','h','a','k','e'].forEach(L=>P('mb_logo_'+L,'【B案・造作】ロゴスツール「'+L+'」',44,44,44,0xE9D2A6,{nb:'mb_logo',letter:L}));
+  P('mb_store','【B案・造作】収納スツール（SH400・クッション）',42,42,40,0xD8B98C);
+  P('mb_counter','【B案】コクヨ リージョン アジャスタブルカウンター（IRG-D1804）＋アジャスト天板',212,56,72,0xB98B5A);
+  P('mb_liiteC','【B案】コクヨ Liite キャスター脚（K16-W21CU）',53.5,50.5,79,0xE3D6C0);
+  P('mb_liite4','【B案】コクヨ Liite 4本脚・背クッション（K16-W02CZ）',54.5,51.5,80,0xD7D9D8);
+  P('mb_wagon','【B案】オカムラ SPRINT チームワゴン（MT30AA）＝info shelf',70,45,79,0x26282B);
+  P('mb_half','【B案・造作】可動テーブル（半円の切り欠き・2台で1組）',335,167.5,72,0xD2AE7C);
+  P('mb_tree','【B案】シンボルツリー（キャスター付きの鉢）',90,90,230,0x4F8A3C);
+  P('mb_inovaT','【B案】イトーキ inova テーブル 900角（BBE-099WW＋BMS-0997TF）',90,90,72,0xFBFBF9);
+  P('mb_ipsa','【B案】イトーキ イプサチェア（KLD110）',59.7,62,88,0xF0F0EC);
+  P('mb_inovaB','【B案】イトーキ inova ボード土台（BMS-066BC）＋セーブボード',94,62,144,0xF6F6F3);
+  P('mb_anyC','【B案】コクヨ Any ミーティングチェア（K01-Z211CU）',56,50,78,0xE4DDD2);
+  P('mb_anyT','【B案】コクヨ Any Table 1500×750（TAN-MK1507）',150,75,72,0xE4DDD2);
+  P('mb_supply','【B案・造作】サプライ棚（脚部オープン）',125,60,180,0xD8B98C);
+
+  /* ---------- 配置（図面 ID-01 2026.12.11 の B案「通常時」「イベント時」）---------- */
+  const I=(s,x,z,r,y)=>({s,x:Math.round(x*10)/10,z:Math.round(z*10)/10,y:y||0,r:Math.round(r||0)});
+  const face=(fx,fz)=>Math.atan2(-fx,-fz)*180/Math.PI;   // 椅子の正面（-z）を (fx,fz) の方向へ向ける角度
+  const COMMON=[
+    I('mb_lbench',565,276,0),
+    I('mb_round',598,255),I('mb_round',614,364.5),I('mb_round',614,494),I('mb_round',614,620),I('mb_round',478,232.5),
+    I('mb_picnic',320,548.5,90),I('mb_picnic',679.5,847.5,0),I('mb_picnic',679.5,1133,0),
+    I('mb_counter',28,106,270),I('mb_counter',28,420,270),
+    I('mb_liiteC',101,60,90),I('mb_liiteC',101,154,90),I('mb_liiteC',101,374,90),I('mb_liiteC',101,468,90),
+    I('mb_wagon',296,320,25),
+    // 今あるもの（受付カウンターまわりは残す：B案 ⑥）
+    I('counter',405,-150,0),I('printer',322,-300,0),I('gb803',528,-300,90),
+    // プロジェクトルーム（P1とP2の間仕切りを撤去して1室に：B案 ⑧）
+    I('mb_anyT',273,2605,0),I('mb_anyC',224,2533,180),I('mb_anyC',322,2533,180),I('mb_anyC',224,2678,0),I('mb_anyC',322,2678,0),
+    I('mb_inovaB',101.5,2607.5,90),
+    // サプライルーム（P3：B案 ⑦）
+    I('mb_supply',496.5,2542,270),I('mb_supply',496.5,2667.5,270)
+  ];
+  // 可動テーブルの周りの椅子（ローカル座標で並べて回す）
+  function ringChairs(cx,cz,th,out){ const t=th*Math.PI/180, ux=[Math.cos(t),-Math.sin(t)], uz=[Math.sin(t),Math.cos(t)];   // ローカルx・z の世界での向き (x,z)
+    const W=(lx,lz)=>[cx+ux[0]*lx+uz[0]*lz, cz+ux[1]*lx+uz[1]*lz];
+    const add=(lx,lz,fx,fz)=>{ const p=W(lx,lz); const f=[ux[0]*fx+uz[0]*fz, ux[1]*fx+uz[1]*fz]; out.push(I('mb_liite4',p[0],p[1],face(f[0],f[1]))); };
+    [-126,-42,42,126].forEach(lx=>add(lx,-83.75-30,0,1));   // 切り欠きの反対側の長辺に4脚
+    [-42,30].forEach(lz=>{ add(-167.5-30,lz,1,0); add(167.5+30,lz,-1,0); }); }   // 短辺に2脚ずつ
+  function inova(cx,cz,th,out){ const t=th*Math.PI/180, ux=[Math.cos(t),-Math.sin(t)], uz=[Math.sin(t),Math.cos(t)];
+    const W=(lx,lz)=>[cx+ux[0]*lx+uz[0]*lz, cz+ux[1]*lx+uz[1]*lz];
+    [-45,45].forEach(lx=>{ const p=W(lx,0); out.push(I('mb_inovaT',p[0],p[1],th)); });
+    [-45,45].forEach(lx=>[-1,1].forEach(sd=>{ const p=W(lx,sd*(45+26)); const f=[-uz[0]*sd,-uz[1]*sd]; out.push(I('mb_ipsa',p[0],p[1],face(f[0],f[1]))); })); }
+  const NORMAL=COMMON.slice();
+  NORMAL.push(I('mb_wagon',280,1216,115));
+  // 中央の可動テーブル2台（向かい合わせて正方形、真ん中にシンボルツリー）と椅子16脚
+  NORMAL.push(I('mb_half',501.25,1683.5,270),I('mb_half',333.75,1683.5,90),I('mb_tree',417.5,1683.5,0));
+  [1555,1639,1723,1806].forEach(z=>{ NORMAL.push(I('mb_liite4',616,z,face(-1,0)),I('mb_liite4',220,z,face(1,0))); });
+  [289.5,373,457,540.5].forEach(x=>{ NORMAL.push(I('mb_liite4',x,1487,face(0,1)),I('mb_liite4',x,1880,face(0,-1))); });
+  // ロゴスツール s・h・a・k・e（Zone Bの入口に並ぶ）
+  ['s','h','a','k','e'].forEach((L,i)=>NORMAL.push(I('mb_logo_'+L,718.5,[1426.5,1554.5,1703,1846,1990.5][i],20)));
+  // バケツ型スツール（今あるもの）
+  [[475,290,'btR'],[556,621,'btB'],[385,837,'btG'],[492,954,'btR'],[385,1060,'btB'],[492,1185,'btG'],[298.5,2335,'btR']].forEach(([x,z,s])=>NORMAL.push(I(s,x,z,0)));
+  // Zone B：inova 2島（テーブル2台＋イプサ4脚）と、ボード土台
+  [[581.5,0],[298.5,0]].forEach(([x])=>{ NORMAL.push(I('mb_inovaT',x,2163,0),I('mb_inovaT',x,2257.5,0));
+    [2163,2257.5].forEach(z=>{ NORMAL.push(I('mb_ipsa',x+72.5,z,face(-1,0)),I('mb_ipsa',x-72.5,z,face(1,0))); }); });
+  NORMAL.push(I('mb_inovaB',580,2056.5,0),I('mb_inovaB',297.5,2056.5,0));
+
+  const EVENT=COMMON.slice();
+  EVENT.push(I('mb_wagon',85.5,1077,90));
+  EVENT.push(I('mb_half',636,1598,270),I('mb_half',554,2119,209.7),I('mb_tree',106,1336,0));
+  ringChairs(636,1598,270,EVENT); ringChairs(554,2119,209.7,EVENT);
+  [[452.8,690,'mb_logo_s'],[545.3,1089.5,'mb_logo_h'],[448.8,1141.5,'mb_logo_a'],[545.3,1188.5,'mb_logo_k'],[351.8,1201.5,'mb_logo_e']].forEach(([x,z,s])=>EVENT.push(I(s,x,z,0)));
+  [[551.3,365.5],[550.8,497.5],[351.8,749.5],[451.3,804.5],[351.8,852.5],[451.3,917.5],[351.8,965],[451.3,1034.5],[351.8,1082.5],[448.8,1260.5]].forEach(([x,z])=>EVENT.push(I('mb_store',x,z,0)));
+  [[475.5,292,'btR'],[546,620,'btB'],[546,744,'btG'],[546,856,'btR'],[546,969,'btB'],[426,1580,'btG'],[425,1946,'btR']].forEach(([x,z,s])=>EVENT.push(I(s,x,z,0)));
+  inova(367.25,1471,-60.5,EVENT); inova(367.25,1836,-60.5,EVENT);   // 斜めに置いた inova 2島
+  EVENT.push(I('mb_inovaB',98.5,2040,90),I('mb_inovaB',101,2262,90));
+  window.MB_ITEMS=NORMAL; window.MB_VENUES={event:EVENT};
+
+  /* ---------- 説明カード（タップで出る） ---------- */
+  const lk=(u,t)=>`<a href="${u}" target="_blank" rel="noopener" style="color:#2E7D32">${t||'製品ページ'}</a>`;
+  const spec=(rows)=>'<table class="op" style="margin-top:8px"><tbody>'+rows.map(r=>`<tr><td style="width:34%;color:#5C6B60">${r[0]}</td><td>${r[1]}</td></tr>`).join('')+'</tbody></table>';
+  const T_NEW='丸天B案・新しく買う', T_ZO='丸天B案・造作（つくる）', T_OLD='今あるもの（B案でも使う）';
+  const MBI={
+    mb_lbench:{t:'L型ベンチ（賑わいストリート）',tag:T_ZO,d:'カフェとのつながりを感じる、高さ120cmのL型ベンチ。R1800のカーブで入口側から奥へと人を導き、背の上には植栽、外側には「shake」のサインが付きます。ブロック状のロゴスツールと組み合わせたシンボルで、記念撮影の場所にもなる、という提案です（丸天資料 ①）。\nイベントのときに使う収納スツールは、このベンチの脚部にしまう計画です（③、10個ほど入る）。\n12/11の打ち合わせでは、この鍵かっこ型は「壁に見えて狭く感じる」「イベント時に人がたまれる場所が減る」という意見が出て、丸天さんからは次の修正でなくす方向、shakeを認知させるサインは動かせる形でつくる、という話がありました。この3Dは12/11時点の図面のままです。',
+      x:spec([['寸法（図面から）','カーブの外側R約1.9m、直線部 約3.8m、奥行 約1.0m（座 約0.5m＋背・植栽 約0.5m）'],['高さ','背の上端 1200（資料）'],['品番','造作（家具メーカー品ではない）']])},
+    mb_round:{t:'丸テーブル φ600（コクヨ Franka）',tag:T_NEW,d:'L型ベンチの前に5台。1人〜2人で使う小さな丸テーブルです。中央に1本の柱、キャスターなし。',
+      x:spec([['品番','TFK-SC0606MM-SAT14'],['シリーズ','コクヨ Franka（フランカ）円形天板・単柱脚'],['寸法','φ600×H720'],['色','天板 ナチュラルオーク／脚 ホワイト（SA＋T1。末尾の4は不明）'],['定価','円形は不明（同じ寸法の角形 TFK-SS0606MM は ¥91,300 税込）'],['参考',lk('https://www.kokuyo.com/sites/default/files/assets/pdf/support/manual-furniture/franka.pdf','取扱説明書（PDF）')]])},
+    mb_picnic:{t:'ピクニックベンチ（イトーキ フロウラウンジ）',tag:T_NEW,d:'テーブルとベンチが一体になった木目のベンチ。一体型なので崩しようがなく散らかりにくい、脚の下だけカーペットを直線で貼り分けて「ここに戻す」が見て分かるようにする、という提案です（丸天資料 ②）。前回の6人用から、軽く動かしやすい4人用に変えたとのこと（12/11の打ち合わせ）。3台。',
+      x:spec([['品番','LAZ-14RM-T122'],['シリーズ','イトーキ フロウラウンジ テーブル&ベンチ スタンダード 両面 W1400'],['寸法','W1400×D1730×H720（ベンチの座 420）'],['色','黒フレーム＋トリニティーオーク（木目のメラミン）'],['定価','¥835,340（税込）／台'],['参考',lk('https://catalog.itoki.jp/type/ShowType.action?typeCode=LAZ-14RM-T122','イトーキ公式カタログ')]])},
+    mb_logo:{t:'ロゴスツール（s・h・a・k・e）',tag:T_ZO,d:'木のスツールに「s・h・a・k・e」を1文字ずつ彫ったもの。図面のふだんの配置では、Zone Bの入口に斜めに並べて、カフェ側から「shake」と読めるようにしています。積んで置いてショースペースにする、記念撮影のときに並べて一緒に写る、イベントのときは席にする、という使い方が話されました（12/11の打ち合わせ）。',
+      x:spec([['寸法（図面から）','1辺 約420〜500'],['品番','造作（大きさ・仕上げは未確定）']])},
+    mb_store:{t:'収納スツール',tag:T_ZO,d:'イベントのときに席として使うスツール。ふだんはL型ベンチの脚部にしまいます。上下に分かれる構造で、座面の高さ400mmとクッション座を確保する、という提案です（丸天資料 ③）。図面のイベント時には10台。',
+      x:spec([['寸法（図面から）','約420角・SH400'],['品番','造作']])},
+    mb_counter:{t:'窓際のカウンター（コクヨ リージョン アジャスタブルカウンター）',tag:T_NEW,d:'窓際の柱と柱のあいだに2か所。幅を柱間に合わせて伸縮でき、すき間はアジャスト天板でふさぎます。キャスター椅子を2脚ずつ。',
+      x:spec([['品番','机 IRG-D1804MTM-6AY31／アジャスト天板 IRGA-T0305L-E6A1・IRGA-T0305R-E6A1'],['寸法','机 1790×558×720（IRG-D1804MT の値。末尾Mは取説に記載なし）／アジャスト天板 350×556'],['色','フレーム ブラック（6A）、天板は木目系と推測（Y3）'],['定価','不明'],['参考',lk('https://www.kokuyo.com/furniture/category/desk-table/meetingtable-cafetable/regioncounter/','コクヨ公式')]])},
+    mb_liiteC:{t:'カウンターの椅子（コクヨ Liite キャスター脚）',tag:T_NEW,d:'窓際カウンターの椅子。ハイチェアではなく、座面445mmの普通の高さのキャスター椅子です（カウンターも高さ720）。',
+      x:spec([['品番','K16-W21CU-1KY1KX3'],['シリーズ','コクヨ Liite（リーテ）ラウンドタイプ・キャスター脚・背は樹脂'],['寸法','535×505×790・SH445'],['色','フレーム ホワイト、背・座はソフトベージュ系（推測）'],['定価','¥88,660（販売店の定価表記）'],['参考',lk('https://www.kokuyo.com/sites/default/files/assets/pdf/support/manual-furniture/liite.pdf','取扱説明書（PDF）')]])},
+    mb_liite4:{t:'可動テーブルの椅子（コクヨ Liite 4本脚・背クッション）',tag:T_NEW,d:'中央の可動テーブルのまわりに16脚。',
+      x:spec([['品番','K16-W02CZ-E2Y0T0T3'],['シリーズ','コクヨ Liite（リーテ）ラウンドタイプ・4本脚・背クッション'],['寸法','545×515×800・SH445'],['色','フレーム ホワイト、背シェル ライトグレー（推測）、張地は不明'],['定価','¥94,820（販売店の定価表記）'],['参考',lk('https://www.kokuyo.com/sites/default/files/assets/pdf/support/manual-furniture/liite.pdf','取扱説明書（PDF）')]])},
+    mb_wagon:{t:'info shelf（オカムラ SPRINT チームワゴン）',tag:T_NEW,d:'shakeの情報を受け取る「info shelf」。前面にホワイトボードを掛けられ、中にボードを4枚しまえるキャスター付きワゴンです。2台。',
+      x:spec([['品番','MT30AA-Z721'],['シリーズ','オカムラ SPRINT（スプリント）チームワゴン'],['寸法','700×450×790'],['色','ブラック'],['定価','¥147,730（税込）'],['参考',lk('https://furniture.offinet.co.jp/partition/board/sprint/','販売店ページ（公式ページは見つからず）')]])},
+    mb_half:{t:'可動テーブル（中央・シンボルツリーを囲む）',tag:T_ZO,d:'中央エリアのスクエアテーブル。半円の切り欠きのある台を2台向かい合わせると、真ん中にグリーンが入ります。テーブルもグリーンも動かせるので、イベントのときは離して並べ替えます（丸天資料 ⑤）。打ち合わせでは「4つに分割でき、ふだんは4つ合わせて1つの大きなテーブル、イベント時は分解して動かす」と説明されました。3Dでは図面どおり、継ぎ目のある2台として描いています。\n施設側からは「動かせる・畳める・重ねられる、せめて軽いこと」が求められそう、という話も出ています（12/11）。',
+      x:spec([['寸法（図面から）','1台 約3350×1675（中の継ぎ目で2枚）・切り欠き R840・H720'],['品番','造作（可動造作テーブル）']])},
+    mb_tree:{t:'シンボルツリー',tag:T_NEW,d:'中央の可動テーブルの真ん中に置くグリーン。季節ごとの演出もできる、という提案です（丸天資料 ⑤）。イベント時は窓際へ移動。',
+      x:spec([['寸法（図面から）','葉の広がり 約φ1670'],['品番','未記載（植栽）']])},
+    mb_inovaT:{t:'Zone Bのテーブル（イトーキ inova）',tag:T_NEW,d:'天板がホワイトボードとして書けるテーブル。片側がキャスターで、6台まで重ねて片付けられます。2台で1島×2。',
+      x:spec([['品番','天板 BBE-099WW／テーブルフレーム BMS-0997TF-W9'],['寸法','天板 900×900（厚22）・高さ720'],['色','ホワイト'],['定価','天板 ¥48,620＋フレーム ¥129,140（いずれも税込）／台'],['参考',lk('https://catalog.itoki.jp/type/ShowType.action?typeCode=BBE-099WW','天板')+'・'+lk('https://catalog.itoki.jp/type/ShowType.action?typeCode=BMS-0997TF-W9','フレーム')]])},
+    mb_ipsa:{t:'Zone Bの椅子（イトーキ イプサチェア）',tag:T_NEW,d:'背が樹脂メッシュのキャスター椅子。ネスティング（前後に差し込んで重ねる）できます。8脚。',
+      x:spec([['品番','KLD110NPSW9W9W6'],['寸法','597×620×880・SH410'],['色','フレーム・シェル ホワイト、座の張地（W6）は不明'],['定価','¥75,680（税込）'],['参考',lk('https://catalog.itoki.jp/type/ShowType.action?typeCode=KLD110NPSW9W9W6','イトーキ公式カタログ')]])},
+    mb_inovaB:{t:'ボード土台＋セーブボード（イトーキ inova）',tag:T_NEW,d:'セーブボード（書けるボード）を立てて使い、しまうための棚。Zone Bの2島と、プロジェクトルームに1つずつ（図面から3か所）。3Dでは両面にボードを付けて描いています。',
+      x:spec([['品番','ボード土台 BMS-066BC-W9W9／セーブボードL BMS-1609MWBN-W（1600×900）／S BMS-0906MWBN-W（900×600）'],['寸法','土台 620×580×1120（ボード30枚・スツール6台を収納）'],['定価','土台 ¥162,140／L ¥99,550／S ¥39,820（いずれも税込）'],['数量','ボードの枚数は資料に記載なし'],['参考',lk('https://catalog.itoki.jp/type/ShowType.action?typeCode=BMS-066BC-W9W9','イトーキ公式カタログ')]])},
+    mb_anyC:{t:'プロジェクトルームの椅子（コクヨ Any ミーティングチェア）',tag:T_NEW,d:'肘付き・キャスター付きの軽い椅子。横に重ねられます。4脚。',
+      x:spec([['品番','K01-Z211CU-M1G2M11'],['寸法','560×500×780・SH435'],['色','ホワイトブラウン（M1）'],['定価','¥36,300（税込）'],['参考',lk('https://www.askul.co.jp/p/P437282/','販売店ページ')]])},
+    mb_anyT:{t:'プロジェクトルームの机（コクヨ Any Table）',tag:T_NEW,d:'P1とP2のあいだの鋼製間仕切りを撤去してつくる、中規模のプロジェクトルームの机。開口はレースカーテンで開け閉めし、ゆるやかに活動が見えるようにする、という提案です（丸天資料 ⑧）。\n※図面の机は約1890×940で描かれていて、品番（1500×750）と大きさが合いません。3Dは品番の大きさにしています。',
+      x:spec([['品番','TAN-MK1507M1-M1M11'],['寸法','1500×750×720'],['色','ホワイトブラウン'],['定価','¥128,000（税抜）＝¥140,800（税込）'],['参考',lk('https://www.kokuyo-furniture.co.jp/manabi/products/detail/47.html','コクヨ製品情報')]])},
+    mb_supply:{t:'サプライ棚（サプライルーム）',tag:T_ZO,d:'イベント運営や告知に使うマーカー・マグネット・印刷用紙などを1か所にまとめる棚。脚部をオープンにして、バケツ型スツールの置き場も兼ねます（丸天資料 ⑦）。今のプロジェクトルーム3の位置。',
+      x:spec([['寸法（図面から）','1台 約1250×620・2台'],['品番','記載なし']])}
+  };
+  const MB_OLD={counter:{t:'受付カウンター（今あるもの・残す）',tag:T_OLD,d:'B案では受付カウンターは残し、サポートメンバーの席として使います（丸天資料 ⑥）。'},
+    bucket:{t:'バケツ型のスツール（今あるもの）',tag:T_OLD,d:'B案では、今あるバケツ型スツールのうち7つを、ふだんもイベント時もZone A・Bに出して使います。プロジェクトルームの中には置かない方針で、残りは処分したい、という案です（12/11の打ち合わせ）。'},
+    printer:{t:'複合機（今あるもの）',tag:T_OLD,d:''}, gb803:{t:'チラシ・募集のボード（今あるもの）',tag:T_OLD,d:''}};
+  window.MB_CARD=function(g){ const id=g.userData.spec.id; if(/^mb_logo_/.test(id)) return MBI.mb_logo; if(MBI[id]) return MBI[id];
+    if(/^bt[RBG]$/.test(id)) return MB_OLD.bucket; return MB_OLD[id]||null; };
+
+  /* ---------- B案の場所（ゾーン） ---------- */
+  window.MB_ZONES=[
+    { x0:0, x1:750, z0:0, z1:1330, t:'Zone A（カフェ寄りのゾーン）', d:'丸天B案では、shakeを公園のようなフィールドとして捉え、細かくゾーンを分けません。Zone Aはカフェとのつながりをある程度許すゾーン。固定的な家具を多めに置きつつ、長居しにくい什器にして、shakeの情報を受け取る場所にする、という考え方です。' },
+    { x0:0, x1:750, z0:1330, z1:2452, t:'Zone B（ワークのゾーン）', d:'グループでも1人でも作業できる椅子・机を置くゾーン。カフェ使いしにくい家具を選ぶ、という考え方です。テーブル・椅子・ホワイトボードはどれも動かせるので、学生が自由に使い方を変えられます（丸天資料 ④）。' },
+    { x0:0, x1:456, z0:2464, z1:2786, t:'プロジェクトルーム（1と2をつなげる）', d:'今のプロジェクトルーム1と2のあいだの鋼製間仕切りを撤去して、中規模のプロジェクトルームにする提案です。開口はレースカーテンで開け閉めできるようにして、ゆるやかに人の活動が見えるようにします（丸天資料 ⑧）。3Dでは間仕切りを消して表しています。' },
+    { x0:468, x1:636, z0:2464, z1:2786, t:'サプライルーム（今のプロジェクトルーム3）', d:'イベント運営や告知に必要なマーカー・マグネット・印刷用紙などのサプライ品を集めて置く部屋にする提案です。棚の脚部はオープンにして、バケツ型スツールの置き場も兼ねます（丸天資料 ⑦）。入口側の躯体（今のカーテン格納部）は「パーテーション収納」として描かれています。' },
+    { x0:0, x1:900, z0:-450, z1:0, t:'受付カウンター', d:'受付カウンターは残してサポートメンバーの席に、大型の4連モニターも今の位置のまま使います。移動のコストや床の傷みのリスクを避ける、という考え方です（丸天資料 ⑥）。' }
+  ];
+
+  /* ---------- 品番と金額の一覧（B案・通常時の数量） ---------- */
+  window.MB_LIST=[
+    ['イトーキ フロウラウンジ テーブル&ベンチ W1400','LAZ-14RM-T122',3,835340],
+    ['コクヨ Franka 円形テーブル φ600','TFK-SC0606MM-SAT14',5,null],
+    ['コクヨ リージョン アジャスタブルカウンター','IRG-D1804MTM-6AY31',2,null],
+    ['　同 アジャスト天板（左・右）','IRGA-T0305L/R-E6A1',4,null],
+    ['コクヨ Liite キャスター脚','K16-W21CU-1KY1KX3',4,88660],
+    ['コクヨ Liite 4本脚・背クッション','K16-W02CZ-E2Y0T0T3',16,94820],
+    ['オカムラ SPRINT チームワゴン（info shelf）','MT30AA-Z721',2,147730],
+    ['イトーキ inova セーブボード天板 900角','BBE-099WW',4,48620],
+    ['イトーキ inova テーブルフレーム','BMS-0997TF-W9',4,129140],
+    ['イトーキ イプサチェア','KLD110NPSW9W9W6',8,75680],
+    ['イトーキ inova ボード土台','BMS-066BC-W9W9',3,162140],
+    ['イトーキ inova セーブボード L／S','BMS-1609MWBN-W／BMS-0906MWBN-W',null,null],
+    ['コクヨ Any ミーティングチェア','K01-Z211CU-M1G2M11',4,36300],
+    ['コクヨ Any Table 1500×750','TAN-MK1507M1-M1M11',1,140800],
+    ['造作：L型ベンチ・可動テーブル2台・ロゴスツール5・収納スツール10・サプライ棚','（造作）',null,null],
+    ['シンボルツリー','（植栽）',1,null]
+  ];
+
+  /* =====================================================================
+     最終案（たたき台）12/12：丸天B案をベースに、12/11の打ち合わせで出た方向を反映したもの
+     ・鍵かっこ型のL型ベンチ（とその上の植栽・収納スツール）はなくす → 壁感をなくし、通路側の開口を広く
+     ・入口側の角は、動かせる Any Wall（shakeだと分かるサイン・案内を付ける。イベント時はどかせる）
+     ・ロゴスツールは積んでおく（モニターの横。記念撮影のときに並べる・イベント時は席）
+     ・中央の可動テーブルは4つに分かれる・軽く動かせる形に
+     ・展示は通路ぞいで見えるように：白い本棚を1本残す＋inovaのボード（イーゼル）を通路側へ
+     ・モニターと受付カウンターは今の位置のまま
+     ・プロジェクトルームは2部屋：P1＋P2をつなげた部屋と、P3（団体のロッカー・サプライ）
+     ・みんなで使うサプライ品は窓際（モニターの裏の、隠れ場所になりやすい所を半目隠しに）
+     ===================================================================== */
+  Object.assign(NB,{
+    // 角に置く Any Wall（コクヨ・ストレート W1600）に、shakeのサインと案内の掲示を付けたもの
+    mf_anywall(g,s){ NB.anywall(g,s); try{ g.userData.setMode&&g.userData.setMode(1); }catch(_){}
+      const c=document.createElement('canvas'); c.width=640; c.height=160; const x=c.getContext('2d'); x.fillStyle='#2E7D32'; x.fillRect(0,0,640,160); x.fillStyle='#fff'; x.font="800 120px 'Arial Rounded MT Bold','Hiragino Sans',sans-serif"; x.textAlign='center'; x.textBaseline='middle'; x.fillText('shake',320,90);
+      const m=new THREE.MeshStandardMaterial({map:new THREE.CanvasTexture(c),roughness:.6}); [-1,1].forEach(k=>{ const o=new THREE.Mesh(new THREE.PlaneGeometry(64,16),m); o.position.set(-s.w*0.2,s.h-22,k*3.2); if(k<0) o.rotation.y=Math.PI; g.add(o); }); },
+    // 4つに分かれる可動テーブル（1台 約1675角・角に1/4円の切り欠き）
+    mf_quarter(g,s){ const h=s.w/2, R=84; const sh=new THREE.Shape(); sh.moveTo(-h,-h); sh.lineTo(h,-h); sh.lineTo(h,h-R); sh.absarc(h,h,R,-Math.PI/2,-Math.PI,true); sh.lineTo(-h,h); sh.closePath();
+      ext(g,sh,3,69,MBM(0xD2AE7C,.55)); const m=MBM(0x3A3A3A,.5,{metalness:.3}); const P=[[-h+6,-h+6],[h-6,-h+6],[-h+6,h-6],[h-6,h-R-10],[h-R-10,h-6]];
+      P.forEach(p=>tube(V(p[0],69,p[1]),V(p[0],5,p[1]),1.5,m,g)); cast(g,P,2.6); }
+  });
+  P('mf_anywall','【最終案】コクヨ Any Wall（角の境界・shakeのサインと案内）',160,45,180,0xD8D0BE);
+  P('mf_quarter','【最終案・造作】可動テーブル（4つに分かれる1台）',167.5,167.5,72,0xD2AE7C);
+
+  const I2=I, face2=face;
+  // 半分（half）の位置・向きから、4分割テーブル2台を出す（切り欠きが同じ点に集まる）
+  function quarters(cx,cz,th,out){ const t=th*Math.PI/180, ux=[Math.cos(t),-Math.sin(t)]; const h=84.5;
+    out.push(I2('mf_quarter',cx-ux[0]*h,cz-ux[1]*h,th), I2('mf_quarter',cx+ux[0]*h,cz+ux[1]*h,th-90)); }
+  const base=[
+    I2('mb_counter',28,106,270),I2('mb_counter',28,420,270),
+    I2('mb_liiteC',101,60,90),I2('mb_liiteC',101,154,90),I2('mb_liiteC',101,374,90),I2('mb_liiteC',101,468,90),
+    I2('counter',405,-150,0),I2('printer',322,-300,0),I2('gb803',528,-300,90),
+    // 入口側の角：動かせる Any Wall（カフェ側・通路側の両方に面を向ける）と info shelf（B案の位置）
+    I2('mf_anywall',690,250,135),
+    I2('mb_wagon',296,320,25),
+    // Zone A：丸テーブル3台とバケツ型スツール、ピクニックベンチ3台
+    I2('mb_round',598,255),I2('mb_round',614,364.5),I2('mb_round',614,494),I2('mb_round',614,620),I2('mb_round',478,232.5),
+    I2('mb_picnic',320,548.5,90),I2('mb_picnic',679.5,847.5,0),I2('mb_picnic',679.5,1133,0),
+    // 通路ぞいの展示：白い本棚を1本残す
+    I2('bookW',705,620,90),
+    // 窓際のサプライ棚（みんなで使う物。モニターの裏を半目隠しに）
+    I2('mb_supply',31,734,270),I2('mb_supply',31,1048,270),
+    // プロジェクトルーム（P1＋P2）
+    I2('mb_anyT',273,2605,0),I2('mb_anyC',224,2533,180),I2('mb_anyC',322,2533,180),I2('mb_anyC',224,2678,0),I2('mb_anyC',322,2678,0),
+    I2('mb_inovaB',101.5,2607.5,90),
+    // P3：団体のロッカー（今あるもの）と作業台つきのサプライ棚
+    I2('mlocker',490.5,2509,90),I2('mlocker',490.5,2599,90),I2('traycab',490.5,2689,90),I2('gshelf',616,2710,270),I2('mb_supply',606,2560,90),
+    I2('mb_wagon',280,1216,115)
+  ];
+  const MFN=base.slice();
+  [['btR',475,290],['btB',556,621],['btG',385,837],['btR',492,954],['btB',385,1060],['btG',492,1185],['btR',298.5,2335]].forEach(([s_,x,z])=>MFN.push(I2(s_,x,z,0)));
+  ['s','h','a','k','e'].forEach((L,i)=>MFN.push(I2('mb_logo_'+L,185,728,[8,-6,10,-4,6][i],176-i*44)));   // 積んで置く（上から s・h・a・k・e）
+  quarters(501.25,1683.5,270,MFN); quarters(333.75,1683.5,90,MFN); MFN.push(I2('mb_tree',417.5,1683.5,0));
+  [1555,1639,1723,1806].forEach(z=>{ MFN.push(I2('mb_liite4',616,z,face2(-1,0)),I2('mb_liite4',220,z,face2(1,0))); });
+  [289.5,373,457,540.5].forEach(x=>{ MFN.push(I2('mb_liite4',x,1487,face2(0,1)),I2('mb_liite4',x,1880,face2(0,-1))); });
+  [581.5,298.5].forEach(x=>{ MFN.push(I2('mb_inovaT',x,2163,0),I2('mb_inovaT',x,2257.5,0)); [2163,2257.5].forEach(z=>{ MFN.push(I2('mb_ipsa',x+72.5,z,face2(-1,0)),I2('mb_ipsa',x-72.5,z,face2(1,0))); }); });
+  MFN.push(I2('mb_inovaB',712,1420,90),I2('mb_inovaB',712,1960,90));   // 通路側に出したボード（展示）
+
+  const MFE=base.slice();
+  quarters(636,1598,270,MFE); quarters(554,2119,209.7,MFE); MFE.push(I2('mb_tree',106,1336,0));
+  ringChairs(636,1598,270,MFE); ringChairs(554,2119,209.7,MFE);
+  [[452.8,690,'mb_logo_s'],[545.3,1089.5,'mb_logo_h'],[448.8,1141.5,'mb_logo_a'],[545.3,1188.5,'mb_logo_k'],[351.8,1201.5,'mb_logo_e']].forEach(([x,z,s_])=>MFE.push(I2(s_,x,z,0)));
+  [[475.5,292,'btR'],[546,620,'btB'],[546,744,'btG'],[546,856,'btR'],[546,969,'btB'],[426,1580,'btG'],[425,1946,'btR']].forEach(([x,z,s_])=>MFE.push(I2(s_,x,z,0)));
+  inova(367.25,1471,-60.5,MFE); inova(367.25,1836,-60.5,MFE);
+  MFE.push(I2('mb_inovaB',712,1420,90),I2('mb_inovaB',712,1960,90));
+  window.MF_ITEMS=MFN; window.MF_VENUES={event:MFE};
+
+  const MFI={
+    mf_anywall:{t:'角の Any Wall（コクヨ）',tag:'最終案・新しく買う',d:'B案の鍵かっこ型のベンチは「壁に見えて狭く感じる」「イベント時に人がたまれない」という意見が出ました。丸天さんから「Any Wallのような形で、動かせる形にして、ここはshakeだよという認知もしつつイベント時には動かせる、という考え方はどうか」と提案があり、動かせるのであれば大事、という話になりました（12/11）。\n佐藤先生からは「角に空間の境界を示す面があるのは大事。shakeのサインは残り続けてほしい。案内やチラシは軽く掛けられて簡単にどかせるものに」という意見。3Dでは1枚を角に置いて、shakeのサインと掲示を付けています（枚数・向きは未確定）。',
+      x:spec([['製品','コクヨ Any Wall ストレート（W1600×D450×H1800・キャスター付き）'],['定価','約26.9万円〜（税抜・構成により変わる）'],['参考',lk('https://www.kokuyo.com/furniture/category/storage/shelves-rack/anywall/','コクヨ公式')]])},
+    mf_quarter:{t:'可動テーブル（4つに分かれる）',tag:'最終案・造作',d:'B案の中央の大きなテーブルを、4台に分けられるものにした形です。ふだんは4台を合わせて1つの大きなテーブル（真ん中にシンボルツリー）、イベント時は分けて動かします（12/11の打ち合わせ）。\n施設側からは「動かせる・畳める・重ねられる、せめて軽いこと」が求められそう、という話を受けて、丸天さんは「もう少し軽く動かせそうな形で考える」とのこと。3Dの大きさは図面から（1台 約1675角）。'},
+    bookW:{t:'白い本棚を1本残す（今あるもの）',tag:'最終案・今あるもの',d:'本棚の本は基本的に全部撤去する前提ですが、白い腰高の本棚（ライブラリー）は全部ではなく1本残して、通路から見える発信の場所として使い続けてはどうか、という話です（12/11）。通路ぞいに、ライブラリーや活動の展示が並んで見えるイメージ。'},
+    mb_inovaB:{t:'通路側に出したボード（イトーキ inova ボード土台＋セーブボード）',tag:'最終案・新しく買う',d:'展示は通路を歩きながら見える所にないと誰も見に行かない（佐藤先生）、展示は空間の変化を感じさせるもの、という話から、inovaのボードをイーゼルのように通路側に出して、手書きの文字や団体のチラシを貼る展示に使う形です（12/11）。ふだんはZone Bで作業に使い、見せるときに通路との境界へ出す、という使い方。\n品番 BMS-066BC-W9W9（620×580×1120・¥162,140 税込）。プロジェクトルームにも1つ。'},
+    mb_supply_win:{t:'窓際のサプライ棚（みんなで使う物）',tag:'最終案',d:'みんなで使うサプライ品（公共物）は窓際に、団体の物はP3のロッカーに、という区別の話が出ました（12/11）。モニターの裏（窓側）はいちばんの隠れ場所で散らかりやすいという指摘が多いので、そこにサプライ品を置けば、半分目隠しになり、物も半分見える、という白川さんの案。窓際の柱と柱のあいだに置いています。'},
+    mlocker:{t:'団体のロッカー（今あるもの・P3に残す）',tag:'最終案・今あるもの',d:'団体として抱えている物を置ける場所は、キャンパスの中でshakeしかありません。ロッカーをなくすと「家に持ち帰って」と言わなければならなくなるので、P3（サプライルーム）に団体用のロッカーを残す形にしています（12/11の論点）。'},
+    logo_stack:{t:'ロゴスツール（積んで置く）',tag:'最終案・造作',d:'木のスツールに「s・h・a・k・e」を1文字ずつ彫ったもの。ふだんは積んで置いてショースペースに、記念撮影のときはモニターの横に並べて、モニターを背景に一緒に写る、イベントのときは席にする、という使い方です（12/11の打ち合わせ）。'}
+  };
+  const _mbc=window.MB_CARD;
+  window.MB_CARD=function(g){ if(window.HANDS_PLAN==='MF'){ const id=g.userData.spec.id;
+      if(/^mb_logo_/.test(id)) return MFI.logo_stack; if(id==='mb_supply' && g.position.x<100) return MFI.mb_supply_win;
+      if(id==='traycab'||id==='gshelf') return MFI.mlocker; if(MFI[id]) return MFI[id]; }
+    return _mbc(g); };
+  window.MF_ZONES=[
+    { x0:650, x1:760, z0:200, z1:2450, t:'通路ぞい（展示とライブラリー）', d:'メインの通路ぞいは、活動の履歴の展示や、残した本棚（ライブラリー）が並んで見えるようにして、出入りの開口は広くとる、という方向です（丸天・12/11）。通路から一歩踏み入れて眺めて抜けていける、手前に情報があって、それがきっかけで奥に入りたくなる、奥の活動が見える、という考え方（佐藤先生・白川）。' },
+    { x0:0, x1:750, z0:0, z1:1330, t:'Zone A（カフェ寄りのゾーン）', d:'カフェから入ってきやすいゾーン。B案の鍵かっこ型のベンチ（壁）はなくして、カフェ側・通路側からの開口を広くとります。入口側の角には動かせる Any Wall（shakeのサインと案内）。ピクニックベンチ（B案）とAny Table（A案）のどちらがよいかは、両方のイメージを見て決める、という段階です（12/11）。' },
+    { x0:0, x1:750, z0:1330, z1:2452, t:'Zone B（ワークのゾーン）', d:'作業のためのゾーン。中央の可動テーブルは4つに分かれる形に。inovaのボードは、ふだんは作業に、見せるときは通路側に出して展示に使います。\nプロジェクトルーム側に、今ある透明カーテンを引き出して仕切れるようにする、という論点も出ています（白川・12/11）。' },
+    { x0:0, x1:456, z0:2464, z1:2786, t:'プロジェクトルーム（1と2をつなげる）', d:'P1とP2のあいだの間仕切りを撤去して、大人数でも使える1部屋にします。部屋の数は「2部屋をベースに修正」（丸天・12/11）。カーテンにするかどうかは、声を集めて決める余地あり。' },
+    { x0:468, x1:636, z0:2464, z1:2786, t:'サプライ・団体ロッカーの部屋（今のP3）', d:'団体の物を置けるロッカーと、作業もできるサプライ棚を置く部屋。みんなで使う公共物は窓際の棚に分けます（12/11）。' },
+    { x0:0, x1:900, z0:-450, z1:0, t:'受付カウンター', d:'受付カウンターは残してサポートメンバーの席に、大型の4連モニターも今の位置のまま使います（モニターはいずれ替わる可能性があるので、今は動かさない）。中央カウンターとのつながり方は、白川さんの宿題（12/11）。' }
+  ];
+  window.MF_LIST=[
+    ['イトーキ フロウラウンジ テーブル&ベンチ W1400（※Any Tableと比較中）','LAZ-14RM-T122',3,835340],
+    ['コクヨ Franka 円形テーブル φ600','TFK-SC0606MM-SAT14',5,null],
+    ['コクヨ リージョン アジャスタブルカウンター','IRG-D1804MTM-6AY31',2,null],
+    ['　同 アジャスト天板（左・右）','IRGA-T0305L/R-E6A1',4,null],
+    ['コクヨ Liite キャスター脚','K16-W21CU-1KY1KX3',4,88660],
+    ['コクヨ Liite 4本脚・背クッション','K16-W02CZ-E2Y0T0T3',16,94820],
+    ['オカムラ SPRINT チームワゴン（info shelf）','MT30AA-Z721',2,147730],
+    ['イトーキ inova セーブボード天板 900角','BBE-099WW',4,48620],
+    ['イトーキ inova テーブルフレーム','BMS-0997TF-W9',4,129140],
+    ['イトーキ イプサチェア','KLD110NPSW9W9W6',8,75680],
+    ['イトーキ inova ボード土台','BMS-066BC-W9W9',3,162140],
+    ['イトーキ inova セーブボード L／S','BMS-1609MWBN-W／BMS-0906MWBN-W',null,null],
+    ['コクヨ Any ミーティングチェア','K01-Z211CU-M1G2M11',4,36300],
+    ['コクヨ Any Table 1500×750','TAN-MK1507M1-M1M11',1,140800],
+    ['造作：可動テーブル4台・ロゴスツール5・サプライ棚3','（造作）',null,null],
+    ['コクヨ Any Wall ストレート W1600（角・約26.9万円〜税抜）','（構成により品番が変わる）',1,null],
+    ['シンボルツリー','（植栽・予算の対象か要確認）',1,null]
+  ];
+  window.MF_CHANGES=[
+    ['L型ベンチ（鍵かっこ型）','なくす。壁に見えて狭く感じる・イベント時に人がたまれない、という意見から（丸天さんも次の修正でなくす方向）。いっしょに背の植栽と、脚部の収納スツール10個もなし'],
+    ['入口側の角','動かせる Any Wall に（shakeだと分かるサインと、軽く掛けられる案内。イベント時はどかせる）'],
+    ['ロゴスツール','積んでショースペースに。記念撮影・イベント時に並べる'],
+    ['中央の可動テーブル','4つに分かれる・もっと軽く動かせる形に'],
+    ['展示','通路ぞいで見えるように。白い本棚を1本残す・inovaのボードを通路側へ'],
+    ['通路側の開口','広くとる（本棚のすき間の通路、ではなく広くぬるっと開いている中に要所が残る）'],
+    ['サプライ品','みんなで使う物は窓際（モニターの裏を半目隠しに）、団体の物はP3のロッカー'],
+    ['プロジェクトルーム','2部屋ベース（P1＋P2の1部屋と、P3）'],
+    ['窓際の1人席','残す（あれば使う人はいる）。椅子は重ねられる物が望ましい、電源の位置しだい'],
+    ['まだ決まっていないこと','Zone Aの家具（ピクニックベンチかAny Tableか）／施設側の「全部畳める」要望との折り合い／植栽が予算の対象か／Zone Bを透明カーテンで仕切るか／中央カウンターとのつながり（白川さんの宿題）']
+  ];
+})();
+
+</script>
+<script>
 const HANDS_ITEMS=[{"s": "anywall", "x": 200, "z": 290, "y": 0, "r": 0, "md": 1}, {"s": "region", "x": 450, "z": 475, "y": 0, "r": 0}, {"s": "poster", "x": 330, "z": 240, "y": 0, "r": 0}, {"s": "shelfm", "x": 722, "z": 385, "y": 0, "r": 90}, {"s": "pbench", "x": 722, "z": 502, "y": 0, "r": 90}, {"s": "shelfm", "x": 722, "z": 620, "y": 0, "r": 90}, {"s": "shelfm", "x": 722, "z": 842, "y": 0, "r": 90}, {"s": "pbench", "x": 722, "z": 959, "y": 0, "r": 90}, {"s": "shelfm", "x": 722, "z": 1077, "y": 0, "r": 90}, {"s": "shelfm", "x": 722, "z": 1299, "y": 0, "r": 90}, {"s": "pbench", "x": 722, "z": 1416, "y": 0, "r": 90}, {"s": "shelfm", "x": 722, "z": 1534, "y": 0, "r": 90}, {"s": "region", "x": 430, "z": 801, "y": 0, "r": 0}, {"s": "sofa_b", "x": 380, "z": 711, "y": 0, "r": 0}, {"s": "sofa_b", "x": 480, "z": 711, "y": 0, "r": 0}, {"s": "sofa_b", "x": 380, "z": 891, "y": 0, "r": 180}, {"s": "sofa_b", "x": 480, "z": 891, "y": 0, "r": 180}, {"s": "eboard", "x": 158, "z": 2147, "y": 0, "r": 90}, {"s": "scrL", "x": 690, "z": 2290, "y": 0, "r": 90}, {"s": "tatami", "x": 45, "z": 1321, "y": 0, "r": 0}, {"s": "tatami", "x": 127, "z": 1321, "y": 0, "r": 0}, {"s": "tatami", "x": 45, "z": 1403, "y": 0, "r": 0}, {"s": "tatami", "x": 127, "z": 1403, "y": 0, "r": 0}, {"s": "kitchen", "x": 500, "z": 300, "y": 0, "r": 0}, {"s": "rug", "x": 430, "z": 801, "y": 0, "r": 0}, {"s": "wallcal", "x": 118, "z": 577, "y": 0, "r": 90}, {"s": "photowall", "x": 719, "z": 2623, "y": 0, "r": 90}, {"s": "pbench", "x": 722, "z": 1645, "y": 0, "r": 90}, {"s": "planter", "x": 722, "z": 1735, "y": 0, "r": 90}, {"s": "planter", "x": 722, "z": 1810, "y": 0, "r": 90}, {"s": "wb120", "x": 690, "z": 1900, "y": 0, "r": 90}, {"s": "yoko", "x": 136, "z": 112, "y": 0, "r": 90}, {"s": "stoolW", "x": 32, "z": 28, "y": 0, "r": 0}, {"s": "stoolW", "x": 32, "z": 28, "y": 13, "r": 0}, {"s": "stoolW", "x": 32, "z": 28, "y": 26, "r": 0}, {"s": "stoolW", "x": 32, "z": 28, "y": 39, "r": 0}, {"s": "stoolB", "x": 77, "z": 28, "y": 0, "r": 0}, {"s": "stoolB", "x": 77, "z": 28, "y": 13, "r": 0}, {"s": "stoolB", "x": 77, "z": 28, "y": 26, "r": 0}, {"s": "stoolB", "x": 77, "z": 28, "y": 39, "r": 0}, {"s": "stoolW", "x": 32, "z": 72, "y": 0, "r": 0}, {"s": "stoolW", "x": 32, "z": 72, "y": 13, "r": 0}, {"s": "stoolW", "x": 32, "z": 72, "y": 26, "r": 0}, {"s": "stoolW", "x": 32, "z": 72, "y": 39, "r": 0}, {"s": "stoolB", "x": 77, "z": 72, "y": 0, "r": 0}, {"s": "stoolB", "x": 77, "z": 72, "y": 13, "r": 0}, {"s": "stoolB", "x": 77, "z": 72, "y": 26, "r": 0}, {"s": "stoolB", "x": 77, "z": 72, "y": 39, "r": 0}, {"s": "pamp", "x": 62, "z": 365, "y": 0, "r": 270}, {"s": "pamp", "x": 62, "z": 445, "y": 0, "r": 270}, {"s": "gb803", "x": 528, "z": -300, "y": 0, "r": 90}, {"s": "gb803", "x": 690, "z": 2095, "y": 0, "r": 90}, {"s": "lectern", "x": 62, "z": 1085, "y": 0, "r": 90}, {"s": "rack", "x": 135, "z": 1519, "y": 0, "r": 270}, {"s": "btR", "x": 300, "z": 2500, "y": 0, "r": 0}, {"s": "btR", "x": 300, "z": 2500, "y": 43, "r": 0}, {"s": "btR", "x": 300, "z": 2550, "y": 0, "r": 0}, {"s": "btR", "x": 300, "z": 2550, "y": 43, "r": 0}, {"s": "btR", "x": 300, "z": 2600, "y": 0, "r": 0}, {"s": "btR", "x": 300, "z": 2600, "y": 43, "r": 0}, {"s": "btR", "x": 300, "z": 2650, "y": 0, "r": 0}, {"s": "btR", "x": 300, "z": 2650, "y": 43, "r": 0}, {"s": "btB", "x": 350, "z": 2500, "y": 0, "r": 0}, {"s": "btB", "x": 350, "z": 2500, "y": 43, "r": 0}, {"s": "btB", "x": 350, "z": 2550, "y": 0, "r": 0}, {"s": "btB", "x": 350, "z": 2550, "y": 43, "r": 0}, {"s": "btB", "x": 350, "z": 2600, "y": 0, "r": 0}, {"s": "btB", "x": 350, "z": 2600, "y": 43, "r": 0}, {"s": "btB", "x": 350, "z": 2650, "y": 0, "r": 0}, {"s": "btB", "x": 350, "z": 2650, "y": 43, "r": 0}, {"s": "chairWL", "x": 412, "z": 2560, "y": 0, "r": 90}, {"s": "chairWL", "x": 412, "z": 2560, "y": 10, "r": 90}, {"s": "chairWL", "x": 412, "z": 2560, "y": 20, "r": 90}, {"s": "chairWL", "x": 412, "z": 2560, "y": 30, "r": 90}, {"s": "chairWL", "x": 412, "z": 2640, "y": 0, "r": 90}, {"s": "chairWL", "x": 412, "z": 2640, "y": 10, "r": 90}, {"s": "chairWL", "x": 412, "z": 2640, "y": 20, "r": 90}, {"s": "chairWL", "x": 412, "z": 2640, "y": 30, "r": 90}, {"s": "wb120", "x": 40, "z": 2600, "y": 0, "r": 90}, {"s": "alku", "x": 60, "z": 668.0, "y": 0, "r": 0}, {"s": "alku", "x": 63, "z": 690.0, "y": 0, "r": 0}, {"s": "alku", "x": 60, "z": 712.0, "y": 0, "r": 0}, {"s": "alku", "x": 63, "z": 734.0, "y": 0, "r": 0}, {"s": "alku", "x": 60, "z": 756.0, "y": 0, "r": 0}, {"s": "alku", "x": 63, "z": 778.0, "y": 0, "r": 0}, {"s": "alku", "x": 60, "z": 800.0, "y": 0, "r": 0}, {"s": "alku", "x": 60, "z": 2256.0, "y": 0, "r": 0}, {"s": "alku", "x": 63, "z": 2272.0, "y": 0, "r": 0}, {"s": "alku", "x": 60, "z": 2288.0, "y": 0, "r": 0}, {"s": "alku", "x": 63, "z": 2304.0, "y": 0, "r": 0}, {"s": "scrSf", "x": 58, "z": 2320.0, "y": 0, "r": 0}, {"s": "scrSf", "x": 61, "z": 2336.0, "y": 0, "r": 0}, {"s": "scrSf", "x": 58, "z": 2352.0, "y": 0, "r": 0}, {"s": "chabu", "x": 128, "z": 1318, "y": 37, "r": 0}, {"s": "yogibo", "x": 62, "z": 1340, "y": 37, "r": 25}, {"s": "yogibo", "x": 119, "z": 1405, "y": 37, "r": -40}, {"s": "spklocker", "x": 55, "z": 980, "y": 0, "r": 90}, {"s": "hidesk", "x": 74, "z": 1930, "y": 0, "r": 0}, {"s": "stoolW", "x": 52, "z": 2000, "y": 0, "r": 180}, {"s": "stoolW", "x": 100, "z": 2000, "y": 0, "r": 180}, {"s": "anytable", "x": 360, "z": 1111, "y": 0, "r": 0}, {"s": "anytable", "x": 360, "z": 1179, "y": 0, "r": 180}, {"s": "navette", "x": 360, "z": 1045, "y": 0, "r": 180.0}, {"s": "navette", "x": 360, "z": 1245, "y": 0, "r": 0.0}, {"s": "navette", "x": 272, "z": 1115, "y": 0, "r": 251.2}, {"s": "navette", "x": 448, "z": 1115, "y": 0, "r": 108.8}, {"s": "navette", "x": 272, "z": 1175, "y": 0, "r": 288.8}, {"s": "navette", "x": 448, "z": 1175, "y": 0, "r": 71.2}, {"s": "anytable", "x": 540, "z": 1331, "y": 0, "r": 0}, {"s": "anytable", "x": 540, "z": 1399, "y": 0, "r": 180}, {"s": "navette", "x": 540, "z": 1265, "y": 0, "r": 180.0}, {"s": "navette", "x": 540, "z": 1465, "y": 0, "r": 0.0}, {"s": "navette", "x": 452, "z": 1335, "y": 0, "r": 251.2}, {"s": "navette", "x": 628, "z": 1335, "y": 0, "r": 108.8}, {"s": "navette", "x": 452, "z": 1395, "y": 0, "r": 288.8}, {"s": "navette", "x": 628, "z": 1395, "y": 0, "r": 71.2}, {"s": "any96", "x": 235, "z": 1940, "y": 0, "r": 0}, {"s": "any96", "x": 325, "z": 1940, "y": 0, "r": 0}, {"s": "chairWL", "x": 238, "z": 1885, "y": 0, "r": 180}, {"s": "chairWL", "x": 238, "z": 1995, "y": 0, "r": 0}, {"s": "chairWL", "x": 322, "z": 1885, "y": 0, "r": 180}, {"s": "chairWL", "x": 322, "z": 1995, "y": 0, "r": 0}, {"s": "any96", "x": 490, "z": 1940, "y": 0, "r": 0}, {"s": "any96", "x": 580, "z": 1940, "y": 0, "r": 0}, {"s": "chairWL", "x": 493, "z": 1885, "y": 0, "r": 180}, {"s": "chairWL", "x": 493, "z": 1995, "y": 0, "r": 0}, {"s": "chairWL", "x": 577, "z": 1885, "y": 0, "r": 180}, {"s": "chairWL", "x": 577, "z": 1995, "y": 0, "r": 0}, {"s": "any96", "x": 235, "z": 2270, "y": 0, "r": 0}, {"s": "any96", "x": 325, "z": 2270, "y": 0, "r": 0}, {"s": "chairWL", "x": 238, "z": 2215, "y": 0, "r": 180}, {"s": "chairWL", "x": 238, "z": 2325, "y": 0, "r": 0}, {"s": "chairWL", "x": 322, "z": 2215, "y": 0, "r": 180}, {"s": "chairWL", "x": 322, "z": 2325, "y": 0, "r": 0}, {"s": "any96", "x": 490, "z": 2270, "y": 0, "r": 0}, {"s": "any96", "x": 580, "z": 2270, "y": 0, "r": 0}, {"s": "chairWL", "x": 493, "z": 2215, "y": 0, "r": 180}, {"s": "chairWL", "x": 493, "z": 2325, "y": 0, "r": 0}, {"s": "chairWL", "x": 577, "z": 2215, "y": 0, "r": 180}, {"s": "chairWL", "x": 577, "z": 2325, "y": 0, "r": 0}, {"s": "cubeBl", "x": 556.5, "z": 509.6, "y": 0, "r": -108.0}, {"s": "cubeOr", "x": 515.8, "z": 565.6, "y": 0, "r": -144.0}, {"s": "cubeBl", "x": 450.0, "z": 587.0, "y": 0, "r": -180.0}, {"s": "cubeOr", "x": 384.2, "z": 565.6, "y": 0, "r": -216.0}, {"s": "cubeBl", "x": 343.5, "z": 509.6, "y": 0, "r": -252.0}, {"s": "cubeOr", "x": 343.5, "z": 440.4, "y": 0, "r": -288.0}, {"s": "cubeBl", "x": 384.2, "z": 384.4, "y": 0, "r": -324.0}, {"s": "cubeOr", "x": 450.0, "z": 363.0, "y": 0, "r": -360.0}, {"s": "cubeBl", "x": 515.8, "z": 384.4, "y": 0, "r": -396.0}, {"s": "cubeOr", "x": 556.5, "z": 440.4, "y": 0, "r": -432.0}, {"s": "counter", "x": 405, "z": -150, "y": 0, "r": 0}, {"s": "stoolW", "x": 511.8, "z": -220.2, "y": 0, "r": 256.0}, {"s": "stoolB", "x": 477.5, "z": -143.1, "y": 0, "r": 236.0}, {"s": "stoolW", "x": 418.8, "z": -82.4, "y": 0, "r": 216.0}, {"s": "stoolB", "x": 343.0, "z": -45.4, "y": 0, "r": 196.0}, {"s": "printer", "x": 322, "z": -300, "y": 0, "r": 0}, {"s": "stoolW", "x": 345, "z": -225, "y": 0, "r": 52}, {"s": "stoolB", "x": 310, "z": -175, "y": 0, "r": 90}, {"s": "magwall", "x": 281, "z": -190, "y": 0, "r": 90}, {"s": "s_logo", "x": 282, "z": -200, "y": 0, "r": 90}, {"s": "b_info", "x": 283, "z": -235, "y": 0, "r": 90}, {"s": "b_cal", "x": 283, "z": -125, "y": 0, "r": 90}, {"s": "b_radio", "x": 283, "z": -125, "y": 0, "r": 90}, {"s": "b_open", "x": 283, "z": -290, "y": 0, "r": 90}, {"s": "b_manual", "x": 283, "z": -200, "y": 0, "r": 90}, {"s": "post", "x": 295, "z": -70, "y": 0, "r": 90}, {"s": "hidesk", "x": 300, "z": 1645, "y": 0, "r": 0}, {"s": "stoolB", "x": 278, "z": 1578, "y": 0, "r": 0}, {"s": "stoolB", "x": 278, "z": 1712, "y": 0, "r": 0}, {"s": "stoolB", "x": 322, "z": 1578, "y": 0, "r": 0}, {"s": "stoolB", "x": 322, "z": 1712, "y": 0, "r": 0}, {"s": "hidesk", "x": 440, "z": 1645, "y": 0, "r": 0}, {"s": "stoolB", "x": 418, "z": 1578, "y": 0, "r": 0}, {"s": "stoolB", "x": 418, "z": 1712, "y": 0, "r": 0}, {"s": "stoolB", "x": 462, "z": 1578, "y": 0, "r": 0}, {"s": "stoolB", "x": 462, "z": 1712, "y": 0, "r": 0}, {"s": "hidesk", "x": 580, "z": 1645, "y": 0, "r": 0}, {"s": "stoolB", "x": 558, "z": 1578, "y": 0, "r": 0}, {"s": "stoolB", "x": 558, "z": 1712, "y": 0, "r": 0}, {"s": "stoolB", "x": 602, "z": 1578, "y": 0, "r": 0}, {"s": "stoolB", "x": 602, "z": 1712, "y": 0, "r": 0}, {"s": "scrL", "x": 357, "z": 1790, "y": 0, "r": 0}, {"s": "scrL", "x": 525, "z": 1790, "y": 0, "r": 0}, {"s": "hidesk", "x": 74, "z": 1617, "y": 0, "r": 0}, {"s": "hidesk", "x": 74, "z": 1735, "y": 0, "r": 0}, {"s": "scrL", "x": 124, "z": 1676, "y": 0, "r": 0}, {"s": "stoolW", "x": 142, "z": 1617, "y": 0, "r": 270}, {"s": "stoolW", "x": 142, "z": 1735, "y": 0, "r": 270}];
 const HANDS_ITEMS_A=HANDS_ITEMS, HANDS_ITEMS_B=HANDS_ITEMS;   // A案（X-STADIUM）は完全に廃止（10/16 白川さん）
 /* ===== shake hands用：タップすると出る説明（音声で話した意図） ===== */
@@ -6165,6 +6561,7 @@ const HANDS_SRC={
   }
   window.HANDS_SHOW=show;
   function cardFor(g){
+      if((window.HANDS_PLAN==='MB'||window.HANDS_PLAN==='MF') && window.MB_CARD){ const c=window.MB_CARD(g); if(c) return c; }
       let k=KEY(g.userData.spec.id);
       if((k==='stoolW'||k==='stoolB')) k=(g.position.y>1||(g.position.x<110&&g.position.z<200))?'stack':'stool';
       if(k==='gb803'){ return Object.assign({},HANDS_INFO[g.position.z<0?'gb803_counter':'gb803_lab'],{p:g.position.z<0?'pop3d_shake':'pop3d_lab'}); }
@@ -6925,8 +7322,10 @@ const HANDS_VENUES=HANDS_VENUES_B, HANDS_PEOPLE=HANDS_PEOPLE_B;
 
   // A案（X-STADIUM）とB案（動く段々）の切り替え
   const isB=()=>window.HANDS_PLAN==='B' && typeof HANDS_ITEMS_B!=='undefined';
-  const HIT=()=>isB()?HANDS_ITEMS_B:HANDS_ITEMS, HVE=()=>(isB()&&typeof HANDS_VENUES_B!=='undefined')?HANDS_VENUES_B:HANDS_VENUES, HPL=()=>(isB()&&typeof HANDS_PEOPLE_B!=='undefined')?HANDS_PEOPLE_B:HANDS_PEOPLE;
-  function setPlan(p){ window.HANDS_PLAN=p; setVenue(venue); }
+  const isMB=()=>(window.HANDS_PLAN==='MB'||window.HANDS_PLAN==='MF') && !!window.MB_ITEMS;   // 丸天B案・最終案（12/12）
+  const PI_=()=>window.HANDS_PLAN==='MF'?window.MF_ITEMS:window.MB_ITEMS, PV_=()=>window.HANDS_PLAN==='MF'?window.MF_VENUES:window.MB_VENUES;
+  const HIT=()=>isMB()?PI_():(isB()?HANDS_ITEMS_B:HANDS_ITEMS), HVE=()=>isMB()?PV_():((isB()&&typeof HANDS_VENUES_B!=='undefined')?HANDS_VENUES_B:HANDS_VENUES), HPL=()=>isMB()?{}:((isB()&&typeof HANDS_PEOPLE_B!=='undefined')?HANDS_PEOPLE_B:HANDS_PEOPLE);
+  function setPlan(p){ window.HANDS_PLAN=p; venue='normal'; scen='none'; setVenue('normal'); }
   window.handsPlan=setPlan;
   let people=[], venue='normal', scen='none', running=false, last=0, t=0;
   function clear(){ people.forEach(P=>PG.remove(P.root)); people=[]; }
@@ -6954,13 +7353,14 @@ const HANDS_VENUES=HANDS_VENUES_B, HANDS_PEOPLE=HANDS_PEOPLE_B;
   const sw=document.getElementById('hsw'); if(!sw) return;
   const box=document.createElement('div'); box.style.cssText='display:flex;flex-direction:column;gap:4px;margin-top:6px';
   sw.appendChild(box);
-  const VEN=[['normal','ふだん'],['talk','講演・トーク'],['ws','ワークショップ'],['party','交流会・展示']];
+  const VEN0=[['normal','ふだん'],['talk','講演・トーク'],['ws','ワークショップ'],['party','交流会・展示']];
   const SCN=[['none','人なし'],['morning','静かな朝'],['lunch','昼休み'],['work','プロジェクト作業'],['busy','放課後の混雑']];
   function ui(){
-    const sc= venue==='normal'? SCN : [['none','人なし'],['event','イベント中']];
+    const sc= isMB()? [] : (venue==='normal'? SCN : [['none','人なし'],['event','イベント中']]);
+    const VEN= isMB()? [['normal','ふだん（通常時）'],['event','イベント時']] : VEN0;
     const row='display:flex;flex-wrap:wrap;gap:4px;max-width:200px';
     box.innerHTML='<div class="lb">会場</div><div style="'+row+'">'+VEN.map(([k,l])=>`<button data-v="${k}" class="${(k===venue||(k==='ws'&&/^ws/.test(venue)))?'on':''}" style="padding:5px 8px;font-size:12px">${l}</button>`).join('')+
-      '</div>'+(/^ws/.test(venue)?'<div class="lb" style="margin-top:4px">台形テーブルの組み方</div><div style="'+row+'">'+[['ws','大きな1卓'],['ws_hex','島2つ'],['ws_bow','小さな島2つ'],['ws_lec','前を向く']].map(([k,l])=>`<button data-v="${k}" class="${k===venue?'on':''}" style="padding:5px 8px;font-size:12px">${l}</button>`).join('')+'</div>':'')+'<div class="lb" style="margin-top:4px">人</div><div style="'+row+'">'+sc.map(([k,l])=>`<button data-s="${k}" class="${k===scen?'on':''}" style="padding:5px 8px;font-size:12px">${l}</button>`).join('')+'</div>';
+      '</div>'+(/^ws/.test(venue)?'<div class="lb" style="margin-top:4px">台形テーブルの組み方</div><div style="'+row+'">'+[['ws','大きな1卓'],['ws_hex','島2つ'],['ws_bow','小さな島2つ'],['ws_lec','前を向く']].map(([k,l])=>`<button data-v="${k}" class="${k===venue?'on':''}" style="padding:5px 8px;font-size:12px">${l}</button>`).join('')+'</div>':'')+(sc.length?'<div class="lb" style="margin-top:4px">人</div>':'')+'<div style="'+row+'">'+sc.map(([k,l])=>`<button data-s="${k}" class="${k===scen?'on':''}" style="padding:5px 8px;font-size:12px">${l}</button>`).join('')+'</div>';
     box.querySelectorAll('button[data-p]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); setPlan(b.dataset.p); });
     box.querySelectorAll('button[data-v]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); (window.handsVenue||setVenue)(b.dataset.v); });
     box.querySelectorAll('button[data-s]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); setScen(b.dataset.s); });
@@ -7740,6 +8140,70 @@ const HANDS_VENUES=HANDS_VENUES_B, HANDS_PEOPLE=HANDS_PEOPLE_B;
   document.addEventListener('keydown',e=>{ if(e.key==='Escape') pop.classList.remove('on'); });
 })();
 
+
+
+/* ===== 丸天B案への切り替え（見学モード・?hands&plan=mb のときだけ出す 12/12） ===== */
+(function(){
+  if(!/[?&]hands\b/.test(location.search) || !window.MB_ITEMS) return;
+  const q=new URLSearchParams(location.search); const plan=(q.get('plan')||'').toLowerCase();
+  if(!/^(mb|mb_b|maruten|final)$/.test(plan)) return;
+  window.MB_ENABLED=true;
+  const ORIG_Z=HANDS_ZONES.slice();
+  // P1|P2 の間仕切り（x264〜276）を探しておく：B案では撤去
+  const wallP12=[]; structure.traverse(o=>{ if(o.isMesh && Math.abs(o.position.x-270)<9 && o.position.z>CFG.L+20 && o.geometry && o.geometry.parameters && o.geometry.parameters.width<=12.5) wallP12.push(o); });   // 間仕切り本体と、その縁の枠
+  // B案用の場所の札
+  const mbPins=[];
+  function pin(z){ const name=z.t.replace(/（.*?）/g,''), S=4, fs=30*S; const c=document.createElement('canvas'); const x=c.getContext('2d'); x.font=`700 ${fs}px 'Hiragino Sans','Noto Sans JP',sans-serif`;
+    const tw=x.measureText(name).width, w=Math.ceil(tw+fs*2.6), h=Math.ceil(fs*1.9); c.width=w; c.height=h; const y=c.getContext('2d'); y.font=x.font;
+    y.fillStyle='rgba(120,40,20,.86)'; const r=h/2; y.beginPath(); y.moveTo(r,0); y.arcTo(w,0,w,h,r); y.arcTo(w,h,0,h,r); y.arcTo(0,h,0,0,r); y.arcTo(0,0,w,0,r); y.closePath(); y.fill();
+    y.fillStyle='#FFD27A'; y.beginPath(); y.arc(h/2+fs*0.15,h/2,fs*0.55,0,Math.PI*2); y.fill(); y.fillStyle='#1A1A1A'; y.textAlign='center'; y.textBaseline='middle'; y.font=`900 ${fs*0.8}px serif`; y.fillText('i',h/2+fs*0.15,h/2+fs*0.03);
+    y.font=x.font; y.fillStyle='#fff'; y.textAlign='left'; y.fillText(name,h/2+fs*0.95,h/2+fs*0.04);
+    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true,sizeAttenuation:false}));
+    const H=0.026; sp.scale.set(H*w/h,H,1); sp.renderOrder=999; sp.userData.zone=z; sp.userData.mbPin=true; sp.userData.plan=z.__plan;
+    sp.onBeforeRender=(r_,s_,cam)=>{ const d=cam.position.distanceTo(sp.position); sp.material.opacity=Math.max(0,Math.min(1,(d-420)/260)); };
+    sp.position.set((z.x0+z.x1)/2,205,(z.z0+z.z1)/2); sp.visible=false; scene.add(sp); mbPins.push(sp); }
+  MB_ZONES.forEach(z=>{ z.__plan='MB'; pin(z); }); MF_ZONES.forEach(z=>{ z.__plan='MF'; pin(z); });
+  // 白川案のゾーン札（スプライト）と左の「場所」ボタン
+  const oldPins=()=>scene.children.filter(o=>o.isSprite && o.userData.zone && !o.userData.mbPin);
+  const zoneBox=()=>{ const sw=document.getElementById('hsw'); if(!sw) return null; const lb=[...sw.querySelectorAll('.lb')].find(e=>/場所（押すと説明）/.test(e.textContent)); return lb?lb.parentElement:null; };
+  // プロジェクトルームの壁ごしの選択も、B案ではB案の部屋に読み替える
+  const prz=window.prZoneHit;
+  window.prZoneHit=function(fh){ const z=prz?prz(fh):null; if(!z || window.HANDS_PLAN==='B') return z;
+    const Z=window.HANDS_PLAN==='MF'?MF_ZONES:MB_ZONES; return /プロジェクトルーム3/.test(z.t)? Z.find(q=>q.x0===468) : Z.find(q=>q.x0===0&&q.z0===2464); };
+  // 品番と金額の一覧カード（案ごと）
+  function listCard(){ const mf=window.HANDS_PLAN==='MF', L=mf?MF_LIST:MB_LIST; const yen=v=>v==null?'—':'¥'+v.toLocaleString('ja-JP');
+    let sum=0; const rows=L.map(([n,c,q,p])=>{ const sub=(q&&p)?q*p:null; if(sub) sum+=sub; return `<tr><td>${n}<div style="font-size:10.5px;color:#7A857C">${c}</div></td><td style="text-align:right">${q==null?'—':q}</td><td style="text-align:right">${yen(p)}</td><td style="text-align:right">${yen(sub)}</td></tr>`; }).join('');
+    const x=`<table class="op" style="font-size:11.5px"><thead><tr><th>品名・品番</th><th style="width:8%">数</th><th style="width:20%">定価(税込)</th><th style="width:22%">小計</th></tr></thead><tbody>${rows}</tbody></table>`+
+      `<div class="n">定価がわかる分の合計：<b>${yen(sum)}</b>（税込）\n円形テーブル・リージョンカウンター・セーブボード・造作・立体サイン・植栽は定価不明のため含みません。${mf?'数量は最終案（たたき台）の3Dから数えたもの。':'数量は図面（通常時）から数えたもの。'}Liiteは販売店の「定価」表記。</div>`;
+    window.HANDS_SHOW({t:(mf?'最終案（たたき台）':'丸天B案')+'　品番と定価の一覧',tag:mf?'最終案':'丸天B案',d:'品番・定価は、各メーカーのカタログ・取扱説明書・販売店ページで調べたものです（12/12）。',x}); }
+  function changesCard(){ const x='<table class="op" style="font-size:12px"><tbody>'+MF_CHANGES.map(r=>`<tr><td style="width:30%;font-weight:700">${r[0]}</td><td>${r[1]}</td></tr>`).join('')+'</tbody></table>';
+    window.HANDS_SHOW({t:'B案からの変更点（12/11の打ち合わせから）',tag:'最終案（たたき台）',d:'丸天B案をベースに、12/11の打ち合わせ（丸天産業・佐藤先生・白川）で出た方向を反映した「たたき台」です。丸天さんの次の修正案が届いたら、そちらに合わせて直します。',x}); }
+  window.MB_LISTCARD=listCard; window.MF_CHANGESCARD=changesCard;
+  // 左パネル：配置案の切り替え
+  const sw=document.getElementById('hsw');
+  const pb=document.createElement('div'); pb.style.cssText='display:flex;flex-direction:column;gap:4px;margin:0 0 8px';
+  sw.insertBefore(pb, sw.children[1]||null);
+  const BT='padding:5px 8px;font-size:12px';
+  function render(){ const p=window.HANDS_PLAN;
+    pb.innerHTML='<div class="lb">配置案</div><div style="display:flex;gap:4px;flex-wrap:wrap;max-width:200px">'+
+      [['MF','最終案（たたき台）'],['MB','丸天 B案（12/11）'],['B','shake hands案']].map(([k,l])=>`<button data-pl="${k}" class="${p===k?'on':''}" style="${BT}">${l}</button>`).join('')+'</div>'+
+      (p==='MF'?`<div style="font-size:11px;color:#7A3A20;line-height:1.5;max-width:200px">丸天B案をベースに、12/11の打ち合わせで出た方向を反映したたたき台です。</div><button data-ch="1" style="${BT}">B案からの変更点</button><button data-ls="1" style="${BT}">品番と定価の一覧</button>`:'')+
+      (p==='MB'?`<div style="font-size:11px;color:#7A3A20;line-height:1.5;max-width:200px">丸天産業の図面（12/11）をそのまま3Dにしたもの。位置は図面から読み取っています。</div><button data-ls="1" style="${BT}">品番と定価の一覧</button>`:'');
+    pb.querySelectorAll('button[data-pl]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); set(b.dataset.pl); });
+    const l=pb.querySelector('button[data-ls]'); if(l) l.onclick=e=>{ e.stopPropagation(); listCard(); };
+    const c=pb.querySelector('button[data-ch]'); if(c) c.onclick=e=>{ e.stopPropagation(); changesCard(); }; }
+  function set(p){ const mb=p!=='B';
+    HANDS_ZONES.length=0; (p==='MF'?MF_ZONES:p==='MB'?MB_ZONES:ORIG_Z).forEach(z=>HANDS_ZONES.push(z));
+    wallP12.forEach(o=>o.visible=!mb);
+    oldPins().forEach(o=>o.visible=!mb); mbPins.forEach(o=>o.visible=(o.userData.plan===p));
+    const zb=zoneBox(); if(zb) zb.style.display=mb?'none':'';
+    window.handsPlan(p);
+    try{ const c=document.getElementById('hcard'); if(c) c.classList.remove('on'); }catch(_){}
+    render(); try{ renderer.shadowMap.needsUpdate=true; }catch(_){}
+    if(mb) setTimeout(()=>{ try{ flyTo([640,420,-260],[420,20,1250]); }catch(_){} },50); }
+  render();
+  setTimeout(()=>set(plan==='mb_b'?'MB':'MF'),600);   // 開いたら最終案から見せる（&plan=mb_b ならB案）
+})();
 </script>
 </body>
 </html>
