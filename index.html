@@ -6086,6 +6086,18 @@ addEventListener('resize',()=>{
     const piv=new THREE.Group(); piv.position.set(0,70,0); g.add(piv); bx(piv,W,2.5,D,0,1.25,0,topM); bx(piv,W+0.4,0.8,D+0.4,0,0.2,0,MBM(0xBFC3C6,.4));
     g.userData.fold=0; g.userData.setFold=t=>{ t=Math.max(0,Math.min(1,t)); const e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2; g.userData.fold=t; piv.rotation.x=-e*Math.PI/2*0.98; }; };
   // プロジェクトルーム1・2の開口のカーテン（扉のかわり）。押すたびに開け閉め（12/14）
+  // shakeの立体サイン：低い木の台（W100×D45×H25）の上に、厚み5cmの切り文字「shake」（文字の高さ約30cm）（12/14 白川さん。最初の案よりひと回り大きく）
+  NB.mf_sign=function(g,s){ const wood=MBM(0xD9BC8C,.7);
+    const LW=s.lw||90, Y0=s.noBase?0:26; if(!s.noBase){ bx(g,100,25,45,0,12.5,0,wood); bx(g,101,1.2,46,0,25.4,0,MBM(0xC9A273,.6)); }
+    const cv=document.createElement('canvas'); cv.width=512; cv.height=160; const c=cv.getContext('2d');
+    c.font='bold 150px "Arial Rounded MT Bold", "Helvetica Neue", Arial, sans-serif'; c.textBaseline='alphabetic'; c.textAlign='left';
+    const L=['s','h','a','k','e'], C=['#E8912D','#2E7D32','#2F86C3','#C0392B','#8E44AD']; let tw=0; L.forEach(l=>tw+=c.measureText(l).width); let x=(512-tw)/2;
+    L.forEach((l,i)=>{ c.fillStyle=C[i]; c.fillText(l,x,128); x+=c.measureText(l).width; });
+    const tex=new THREE.CanvasTexture(cv); tex.anisotropy=4;
+    const geo=new THREE.PlaneGeometry(LW,LW*160/512);
+    for(let k=0;k<12;k++){ const m=new THREE.MeshStandardMaterial({map:tex,transparent:true,alphaTest:.5,side:THREE.DoubleSide,roughness:.5,color:(k===0||k===11)?0xFFFFFF:0xBBBBBB});
+      const p=new THREE.Mesh(geo,m); p.rotation.y=Math.PI; p.position.set(0,Y0+LW*160/512/2,-2.5+k*5/11); p.castShadow=true; g.add(p); }
+  };
   NB.mf_curt=function(g,s){ const W=s.w, H=204, m=new THREE.MeshStandardMaterial({color:0xF6F4EE,roughness:.95,transparent:true,opacity:.82,side:THREE.DoubleSide,depthWrite:false});
     const rod=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.2,W+6,10),MBM(0xBFC3C6,.4,{metalness:.5})); rod.rotation.z=Math.PI/2; rod.position.y=207; g.add(rod);
     const geo=new THREE.PlaneGeometry(W,H,40,1); const p=geo.attributes.position; for(let i=0;i<p.count;i++) p.setZ(i,Math.sin(p.getX(i)*0.55)*2.6); geo.computeVertexNormals();
@@ -6123,6 +6135,8 @@ addEventListener('resize',()=>{
   P('mf_flaptor12','【統合案】オカムラ フラプター W1200×D600（跳ね上げ・ネスティング・キャスター）',120,60,72,0xEDEBE6,{nb:'mf_flaptor'});
   P('mf_curt1','【統合案】プロジェクトルームの開口のカーテン（P1側）',CFG.P1.open[1]-CFG.P1.open[0],6,210,0xF8F8F4,{nb:'mf_curt'});
   P('mf_curt2','【統合案】プロジェクトルームの開口のカーテン（P2側）',CFG.P2.open[1]-CFG.P2.open[0],6,210,0xF8F8F4,{nb:'mf_curt'});
+  P('mf_sign','【統合案】shakeの立体サイン（低い台の上）',100,45,55,0xD9BC8C,{nb:'mf_sign'});
+  P('mf_logo','【統合案】shakeの立体ロゴ（Any Wallの棚板に載せる）',80,6,25,0xD9BC8C,{nb:'mf_sign',noBase:true,lw:80});
   P('mf_curtW','【統合案】プロジェクトルーム1・2の入口のカーテン（1つの広い開口）',CFG.P2.open[1]-CFG.P1.open[0],6,210,0xF8F8F4,{nb:'mf_curt'});
 
   /* ---------- 配置（図面 ID-01 2026.12.11 の B案「通常時」「イベント時」）---------- */
@@ -6265,6 +6279,12 @@ addEventListener('resize',()=>{
     curtain:{t:'プロジェクトルームの入口のカーテン（扉のかわり）',tag:'統合案・追加',d:'プロジェクトルーム1と2をつなげた部屋の入口は、今の2つの入口のあいだの壁を取って1つの広い開口（幅 約2.7m）にし、扉ではなくカーテンにします。カーテンは片開き（外から見て右に寄せてまとめ、左側が開く）。閉めても向こうの気配がうっすら見え、開ければ中の活動がよく見える。丸天B案の「開口部はレースカーテンで開閉可能とし、緩やかに人の活動が見える仕掛け」を取り入れたものです（12/14 白川さん確認）。\n【カーテンを押すたびに、開く／閉じる】'},
     prtable:{t:'プロジェクトルームの机（コクヨ Any Table・ラボと同じ島）',tag:'統合案・新しく買う',d:'バケツ型スツールを全部shakeに収める前提なので、プロジェクトルーム1・2では「バケツ型を椅子にして机を囲む」形にしています。\n机はラボと同じコクヨ Any Table 角形 W900×D600（4本ともキャスター）を2台つなげた島（1800×600）。ラボと同じ構造なので、机を部屋の外と行き来させたり、人数に合わせて島を組み替えたりしやすくなります。部屋の広さ（横 約4.5m×奥行2.4〜3.2m）から、座る人の後ろに約50cm空けられるよう、長い辺に3脚ずつ、計6脚で囲み、部屋の中央に左右対称に置いています（短い辺側は壁・ホワイトボードとの間が狭いので席なし）。',
       n:'Any Table は天板を跳ね上げて畳むことはできません（キャスターで動かすのみ）。畳めることを優先するなら、オカムラ フラプターに替える案もあります。'},
+    sign:{t:'shakeの立体サイン',tag:'統合案・新しく足すもの',d:'入口の輪の北東の角に、低い木の台（幅100×奥行45×高さ25cmほど）を置き、その上に厚みのある切り文字で「shake」（文字の高さ30cmほど・幅90cmほど）を立てます（12/14 白川さん）。入ってきた人から読める向きにしています。',
+      n:'文字の色はロゴスツールの5色に合わせた仮の色です。素材（木・アクリル）や向き・大きさは、丸天産業と詰めるところです。'},
+    hiwall:{t:'ハイデスクの島の間の仕切り：Any Wall 2台（両面展示）',tag:'統合案・新しく足すもの',d:'今の2連スクリーン（連結のホワイトボード）2台は廃止して、入口と同じコクヨ Any Wallを2台並べます（12/14 白川さん）。入口とそろえることで、shakeの中に「展示の壁」が2か所できます。\n\n両面の展示は、shake hands案でこの境界に考えていた使い方を引き継ぐ提案です。\n【ハイデスク側】ことばの壁：1面に1つのことばを、デザインした大判のポスターで（4枚）。\n【ラボ側】ここに置いていく問い：1枚に1つの問いと、付箋の答え（4枚）。\n\n入口のAny Wallが「団体の企画展示（月替わり）」、ここが「ことばと問い」と、役割を分けています。',
+      n:'Any Wallは格子のフレームなので、ホワイトボードとして書く面は小さくなります（連結のホワイトボードほど大きく書けない）。大きく書きたいときは、ボード置き場の縦型ホワイトボードを使う前提です。'},
+    logo:{t:'shakeの立体ロゴ（Any Wallの棚板の上）',tag:'統合案・新しく足すもの',d:'入口のAny Wall（企画展示の壁）の棚板の上に、厚みのある切り文字で「shake」（幅80cm・文字の高さ25cmほど）を載せます（12/14 白川さん）。サインのための台を別に置かず、もともと入口にあるAny Wallを台にするので、床に物が増えません。入ってきた人から読める向き（入口側）にしています。',
+      n:'文字の色はロゴスツールの5色に合わせた仮の色です。棚板の耐荷重と固定のしかた、素材（木・アクリル）は丸天産業と詰めるところです。'},
     board:{t:'縦型ホワイトボードの置き場（小上がりだった柱間）',tag:'統合案・今あるもの',d:'小上がり（畳の台・Yogibo・ちゃぶ台）はやめて、この窓際の柱間を縦型ホワイトボードの置き場にしました（12/14）。ボード置き場は1か所に集めず、使う場所の近くに分けて置きます。モニターの北側の柱間に4枚（入口・広場用）、ここに3枚（台形テーブル・ハイデスクのエリア用）、ラボの窓際に4枚（ラボ用）。運ぶ距離が短くなって戻しやすく、1か所が壁のように見えることも避けられます。',
       n:'置き場が複数になるので、柱に「ボード置き場」の小さな表示を付けるなど、場所をはっきりさせたいところです。'},
     locker:{t:'団体のロッカー・棚（今あるもの・プロジェクトルーム3）',tag:'今あるもの',d:'団体として抱えている物を置ける場所は、キャンパスの中でshakeしかありません。ロッカーをなくすと「家に持ち帰って」と言わなければならなくなるので、プロジェクトルーム3に団体用のロッカーを残し、みんなで使う物は窓際の棚に分けます（12/11の打ち合わせ）。'},
@@ -8124,6 +8144,8 @@ const HANDS_VENUES=HANDS_VENUES_B, HANDS_PEOPLE=HANDS_PEOPLE_B;
     for(let i=out.length-1;i>=0;i--){ const f=out[i]; if((f.s==='chairWL'||f.s==='wb120') && f.z>2450 && f.x<470) out.splice(i,1); }
     [2530,2575].forEach(z=>[0,10,20,30].forEach(y=>out.push({s:'chairWL',x:42,z,y,r:90})));
     out.push({s:'wb120',x:100,z:2598,y:0,r:90});
+    { const hs=out.filter(f=>f.s==='scrL' && Math.abs(f.z-1790)<5); if(hs.length===2){ hs.forEach(f=>out.splice(out.indexOf(f),1)); out.push({s:'anywall',x:361,z:1790,y:0,r:0,md:1,mfHi:1},{s:'anywall',x:521,z:1790,y:0,r:0,md:1,mfHi:1}); } }   // ハイデスクの島の間の仕切りもAny Wall 2台に（12/14）
+    { const aw=out.find(f=>f.s==='anywall' && !f.mfHi); if(aw) out.push({s:'mf_logo',x:aw.x,z:aw.z-12,y:8+172*0.32+2.2,r:aw.r||0}); }   // shakeの立体ロゴはAny Wallの棚板に載せる（12/14）
     out.push({s:'mf_curtW',x:(CFG.P1.open[0]+CFG.P2.open[1])/2,z:CFG.L-5,y:0,r:0});   // 入口は1つの広い開口にして、カーテン（扉のかわり）                              // 演台はつなげたプロジェクトルームへ
     if(!out.some(f=>f.s==='mlocker')) out.push({s:'mlocker',x:490.5,z:2509,y:0,r:90},{s:'mlocker',x:490.5,z:2599,y:0,r:90},{s:'traycab',x:490.5,z:2689,y:0,r:90},{s:'gshelf',x:616,z:2710,y:0,r:270});   // 団体の物：P3（今ある棚）
     return out; }
@@ -8134,7 +8156,7 @@ const HANDS_VENUES=HANDS_VENUES_B, HANDS_PEOPLE=HANDS_PEOPLE_B;
   // 説明カード：統合案では、足したものだけ専用の説明。ほかはshake hands案の説明のまま
   const mbCard=window.MB_CARD;
   window.MB_CARD=function(g){ const id=g.userData.spec.id;
-    if(window.HANDS_PLAN==='MF'){ if(/^mf_curt/.test(id)){ try{ const ev=window.event; if(ev && (ev.type==='pointerup'||ev.type==='click') && g.userData.toggleCurtain) g.userData.toggleCurtain(); }catch(_){} return MF_CARDS.curtain; }   // 押したときだけ開け閉め（マウスを乗せただけでは動かさない） if(/^bt[RGB]$/.test(id) && g.position.z<700 && g.position.z>300) return MF_CARDS.cube; if(id==='alku' && g.position.x<130 && g.position.z>1250 && g.position.z<1470) return MF_CARDS.board; if(/^mf_flaptor/.test(id) || (id==='any96' && g.position.z>2450)) return MF_CARDS.prtable;
+    if(window.HANDS_PLAN==='MF'){ if(/^mf_curt/.test(id)){ try{ const ev=window.event; if(ev && (ev.type==='pointerup'||ev.type==='click') && g.userData.toggleCurtain) g.userData.toggleCurtain(); }catch(_){} return MF_CARDS.curtain; }   // 押したときだけ開け閉め（マウスを乗せただけでは動かさない） if(/^bt[RGB]$/.test(id) && g.position.z<700 && g.position.z>300) return MF_CARDS.cube; if(id==='mf_logo') return MF_CARDS.logo; if(id==='anywall' && Math.abs(g.position.z-1790)<5) return MF_CARDS.hiwall; if(id==='alku' && g.position.x<130 && g.position.z>1250 && g.position.z<1470) return MF_CARDS.board; if(/^mf_flaptor/.test(id) || (id==='any96' && g.position.z>2450)) return MF_CARDS.prtable;
       if(id==='rack' && g.position.x<60 && g.position.z>940 && g.position.z<1160) return MF_CARDS.supply; if(id==='mlocker'||id==='traycab'||id==='gshelf') return MF_CARDS.locker;
       if(id==='lectern' && Math.abs(g.position.z-1055)<5) return MF_CARDS.lectern; if(id==='wb120' && g.position.z>2450 && g.position.x<130) return MF_CARDS.screen; return null; }
     return mbCard?mbCard(g):null; };
@@ -8170,6 +8192,8 @@ const HANDS_VENUES=HANDS_VENUES_B, HANDS_PEOPLE=HANDS_PEOPLE_B;
       ['足したもの','<b>サプライ品の置き分け</b>：みんなで使う物＝モニター裏の窓際の柱間（隠れ場所を半目隠しに・白川）、団体の物＝P3のロッカー（12/11）。窓際には同じ折りたたみラックを2台並べる（今ある1台を移す＋同じものを1台）'],
       ['足したもの','<b>キューブ型のスツールをバケツ型に全部替える</b>：入口の輪をバケツ型8脚（緑4・赤2・青2のカラフルな並び）に。キューブ型は廃棄。バケツ型は全30脚をshakeに収める前提（12/14 白川さん）'],
       ['足したもの','<b>プロジェクトルーム1・2の机</b>：バケツ型を椅子にして、ラボと同じ Any Table 900×600 を2台つなげた島を、6脚（長い辺に3脚ずつ）で囲む。残り14脚は奥の壁ぞいに積み、背もたれのある椅子は窓側に積んでホワイトボードで目隠し'],
+      ['足したもの','<b>shakeの立体ロゴ</b>：入口のAny Wall（企画展示の壁）の棚板の上に「shake」の切り文字を載せる。台は別に置かない（12/14 白川さん）'],
+      ['足したもの','<b>ハイデスクの島の間の仕切りをAny Wall 2台に</b>：今の2連スクリーン2台のかわりに、入口と同じAny Wallを2台並べる（12/14 白川さん）。今の2連スクリーン（連結のホワイトボード）2台は廃止。両面に展示：ハイデスク側＝ことばの壁、ラボ側＝ここに置いていく問い（shake hands案の境界の使い方を引き継ぐ）'],
       ['やめたもの','<b>小上がり</b>：畳の台・Yogibo・ちゃぶ台は置かない。その柱間は縦型ホワイトボードの置き場に（ボード置き場を3か所に分散）（12/14）'],
       ['それに伴う移動','窓際の柱間にあった演台を、4面パネルの横へ（置き場所は仮）。折りたたみラックは窓際の一人席の横から、モニター裏の柱間へ'],
       ['これから決めること','P1のラジオブース・P2のバケツ型スツール置き場の行き先／ラックが2台で足りるか（3台目を置くなら、モニター裏のもう一方の柱間）'],
@@ -8208,6 +8232,23 @@ const HANDS_VENUES=HANDS_VENUES_B, HANDS_PEOPLE=HANDS_PEOPLE_B;
     try{ const c=document.getElementById('hcard'); if(c) c.classList.remove('on'); }catch(_){}
     render(); try{ renderer.shadowMap.needsUpdate=true; }catch(_){}
     if(p==='MB') setTimeout(()=>{ try{ flyTo([640,420,-260],[420,20,1250]); }catch(_){} },50); }
+  // ハイデスクの島の間のAny Wall 2台：両面展示（12/14）。shake hands案の境界の使い方を引き継ぐ
+  //  ハイデスク側（北面）＝ことばの壁（1枚1ことば）／ラボ側（南面）＝ここに置いていく問い（1枚1問い）
+  async function hiWallDecorate(){
+    if(!window.HB4) return; const HB=window.HB4, S=[HB.kIchigo,HB.kSode,HB.kAme,HB.kAshita], N=[HB.qGlad,HB.qPlace,HB.qHama,HB.qTen];
+    const ws=furniture.filter(g=>g.userData.spec.id==='anywall' && Math.abs(g.position.z-1790)<5).sort((a,b)=>b.position.x-a.position.x);   // 北から見て左から（xが大きい方が左）
+    for(let wi=0;wi<ws.length;wi++){ const g=ws[wi];
+      g.children.forEach(o=>{ if(o.userData.mfHi) return; if(o.type==='Group') o.visible=false;
+        if(o.isMesh && o.geometry && o.geometry.type==='PlaneGeometry' && Math.abs(Math.abs(o.position.z)-1.6)<.05) o.visible=false;
+        if(o.isMesh && o.geometry && o.geometry.parameters && o.geometry.parameters.depth===0.8) o.visible=false; });
+      if(g.userData.mfHiDone) continue; g.userData.mfHiDone=true;
+      const W=70, H=100, y=8+172*0.34+H/2+4;
+      const mk=(c)=>{ const t=new THREE.CanvasTexture(c); t.anisotropy=4; const m=new THREE.Mesh(new THREE.PlaneGeometry(W,H),new THREE.MeshStandardMaterial({map:t,roughness:.85})); m.userData.mfHi=true; return m; };
+      for(let k=0;k<2;k++){ const iS=wi*2+k, iN=3-iS, X=(k?1:-1)*38;
+        const f=mk(await S[iS](W,H)); f.position.set(-X,y,-1.8); f.rotation.y=Math.PI; g.add(f);   // 北面（裏返して見るので左右を反転）
+        const b=mk(await N[iN](W,H)); b.position.set(-X,y,1.8); g.add(b); } }
+    try{ renderer.shadowMap.needsUpdate=true; }catch(_){} }
+  setInterval(()=>{ if(window.HANDS_PLAN==='MF') hiWallDecorate().catch(e=>console.warn('hiwall',e)); },1200);
   render();
   setTimeout(()=>{ relabelZoneButtons('B'); set(plan==='mb_b'?'MB':'MF'); },900);   // 開いたら統合案から見せる（&plan=mb_b ならB案）
 })();
