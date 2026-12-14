@@ -6109,7 +6109,8 @@ addEventListener('resize',()=>{
     apply(0); };
 
   // スピーカーマイクのロッカー：扉（ローカル +z 側）と暗証番号錠が見えるように描く（12/14 扉の向きを確かめられるように）
-  if(!NB.spklocker || true){ NB.spklocker=function(g,s){ const st=MBM(0xF3F3F0,.45);   // 白（12/14） bx(g,s.w,s.h,s.d,0,s.h/2,0,st);
+  if(!NB.spklocker || true){ NB.spklocker=function(g,s){ const st=MBM(0xF3F3F0,.45);   // 白（12/14）
+    bx(g,s.w,s.h,s.d,0,s.h/2,0,st);   // 本体（直方体）
     bx(g,s.w-4,s.h-6,0.8,0,s.h/2,s.d/2+0.4,MBM(0xE6E7E3,.4));
     bx(g,1.2,14,2,-s.w/2+5,s.h*0.55,s.d/2+1.2,MBM(0x6E7276,.3,{metalness:.7}));
     bx(g,9,12,1.4,s.w/2-9,s.h*0.62,s.d/2+1,MBM(0x1E1F22,.4)); bx(g,5.5,4,0.6,s.w/2-9,s.h*0.655,s.d/2+1.8,MBM(0x5FD1B7,.4,{emissive:0x2A8A75,emissiveIntensity:.6})); }; }
@@ -6283,7 +6284,7 @@ addEventListener('resize',()=>{
       n:'文字の色はロゴスツールの5色に合わせた仮の色です。素材（木・アクリル）や向き・大きさは、丸天産業と詰めるところです。'},
     hiwall:{t:'ハイデスクの島の間の仕切り：Any Wall 2台（両面展示）',tag:'統合案・新しく足すもの',d:'今の2連スクリーン（連結のホワイトボード）2台は廃止して、入口と同じコクヨ Any Wallを2台並べます（12/14 白川さん）。入口とそろえることで、shakeの中に「展示の壁」が2か所できます。\n\n両面の展示は、shake hands案でこの境界に考えていた使い方を引き継ぐ提案です。\n【ハイデスク側】ことばの壁：1面に1つのことばを、デザインした大判のポスターで（4枚）。\n【ラボ側】ここに置いていく問い：1枚に1つの問いと、付箋の答え（4枚）。\n\n入口のAny Wallが「団体の企画展示（月替わり）」、ここが「ことばと問い」と、役割を分けています。',
       n:'Any Wallは格子のフレームなので、ホワイトボードとして書く面は小さくなります（連結のホワイトボードほど大きく書けない）。大きく書きたいときは、ボード置き場の縦型ホワイトボードを使う前提です。'},
-    logo:{t:'shakeの立体ロゴ（Any Wallの棚板の上）',tag:'統合案・新しく足すもの',d:'入口のAny Wall（企画展示の壁）の棚板に、厚みのある切り文字で「shake」（幅80cm・文字の高さ25cmほど）を固定します（12/14 白川さん）。入口の並びは、入ってきて左から Any Wall（角度をつけて置く）→ポスタースタンド→ハイテーブルです。サインのための台を別に置かず、もともと入口にあるAny Wallを台にするので、床に物が増えません。入ってきた人から読める向き（入口側）にしています。',
+    logo:{t:'入口のAny Wall＋shakeの立体ロゴ（一体）',tag:'統合案・新しく足すもの',d:'入口のAny Wall（企画展示の壁）の棚板に、厚みのある切り文字で「shake」（幅80cm・文字の高さ25cmほど）を固定します（12/14 白川さん）。入口の並びは、入ってきて左から Any Wall（角度をつけて置く）→ポスタースタンド→ハイテーブルです。ロゴはAny Wallと一体なので、Any Wallを動かすとロゴも一緒に動きます。サインのための台を別に置かず、もともと入口にあるAny Wallを台にするので、床に物が増えません。入ってきた人から読める向き（入口側）にしています。',
       n:'文字の色はロゴスツールの5色に合わせた仮の色です。棚板の耐荷重と固定のしかた、素材（木・アクリル）は丸天産業と詰めるところです。'},
     board:{t:'縦型ホワイトボードの置き場（小上がりだった柱間）',tag:'統合案・今あるもの',d:'小上がり（畳の台・Yogibo・ちゃぶ台）はやめて、この窓際の柱間を縦型ホワイトボードの置き場にしました（12/14）。ボード置き場は1か所に集めず、使う場所の近くに分けて置きます。モニターの北側の柱間に4枚（入口・広場用）、ここに3枚（台形テーブル・ハイデスクのエリア用）、ラボの窓際に4枚（ラボ用）。運ぶ距離が短くなって戻しやすく、1か所が壁のように見えることも避けられます。',
       n:'置き場が複数になるので、柱に「ボード置き場」の小さな表示を付けるなど、場所をはっきりさせたいところです。'},
@@ -8147,7 +8148,7 @@ const HANDS_VENUES=HANDS_VENUES_B, HANDS_PEOPLE=HANDS_PEOPLE_B;
     { const hs=out.filter(f=>f.s==='scrL' && Math.abs(f.z-1790)<5); if(hs.length===2){ hs.forEach(f=>out.splice(out.indexOf(f),1)); out.push({s:'anywall',x:361,z:1790,y:0,r:0,md:1,mfHi:1},{s:'anywall',x:521,z:1790,y:0,r:0,md:1,mfHi:1}); } }   // ハイデスクの島の間の仕切りもAny Wall 2台に（12/14）
     { const aw=out.find(f=>f.s==='anywall' && !f.mfHi && f.z<400), kt=out.find(f=>f.s==='kitchen' && f.z<400);   // 入口は左（東）から Any Wall（角度をつけて置く）→ポスタースタンド→ハイテーブル（12/14 白川さん）
       if(aw && kt){ aw.x=590; aw.z=285; aw.r=-35; kt.x=300; kt.z=290; kt.r=0; const ps=out.find(f=>f.s==='poster' && f.z<400); if(ps){ ps.x=430; } }   // 3点セットごと左（東）へ1m寄せる（12/14）
-      if(aw){ const t=(aw.r||0)*Math.PI/180; out.push({s:'mf_logo',x:aw.x-12*Math.sin(t),z:aw.z-12*Math.cos(t),y:8+172*0.32+2.2,r:aw.r||0}); } }   // shakeの立体ロゴはAny Wallの棚板に固定   // shakeの立体ロゴはAny Wallの棚板に載せる（12/14）
+    }   // shakeの立体ロゴはAny Wallの棚板に固定（Any Wallの一部として描くので、一緒に動く：attachLogo）   // shakeの立体ロゴはAny Wallの棚板に載せる（12/14）
     out.push({s:'mf_curtW',x:(CFG.P1.open[0]+CFG.P2.open[1])/2,z:CFG.L-5,y:0,r:0});   // 入口は1つの広い開口にして、カーテン（扉のかわり）                              // 演台はつなげたプロジェクトルームへ
     if(!out.some(f=>f.s==='mlocker')) out.push({s:'mlocker',x:490.5,z:2509,y:0,r:90},{s:'mlocker',x:490.5,z:2599,y:0,r:90},{s:'traycab',x:490.5,z:2689,y:0,r:90},{s:'gshelf',x:616,z:2710,y:0,r:270});   // 団体の物：P3（今ある棚）
     return out; }
@@ -8158,7 +8159,7 @@ const HANDS_VENUES=HANDS_VENUES_B, HANDS_PEOPLE=HANDS_PEOPLE_B;
   // 説明カード：統合案では、足したものだけ専用の説明。ほかはshake hands案の説明のまま
   const mbCard=window.MB_CARD;
   window.MB_CARD=function(g){ const id=g.userData.spec.id;
-    if(window.HANDS_PLAN==='MF'){ if(/^mf_curt/.test(id)){ try{ const ev=window.event; if(ev && (ev.type==='pointerup'||ev.type==='click') && g.userData.toggleCurtain) g.userData.toggleCurtain(); }catch(_){} return MF_CARDS.curtain; }   // 押したときだけ開け閉め（マウスを乗せただけでは動かさない） if(/^bt[RGB]$/.test(id) && g.position.z<700 && g.position.z>300) return MF_CARDS.cube; if(id==='mf_logo') return MF_CARDS.logo; if(id==='anywall' && Math.abs(g.position.z-1790)<5) return MF_CARDS.hiwall; if(id==='alku' && g.position.x<130 && g.position.z>1250 && g.position.z<1470) return MF_CARDS.board; if(/^mf_flaptor/.test(id) || (id==='any96' && g.position.z>2450)) return MF_CARDS.prtable;
+    if(window.HANDS_PLAN==='MF'){ if(/^mf_curt/.test(id)){ try{ const ev=window.event; if(ev && (ev.type==='pointerup'||ev.type==='click') && g.userData.toggleCurtain) g.userData.toggleCurtain(); }catch(_){} return MF_CARDS.curtain; }   // 押したときだけ開け閉め（マウスを乗せただけでは動かさない） if(/^bt[RGB]$/.test(id) && g.position.z<700 && g.position.z>300) return MF_CARDS.cube; if(id==='mf_logo' || (id==='anywall' && g.getObjectByName && g.getObjectByName('mfLogo') && g.getObjectByName('mfLogo').visible)) return MF_CARDS.logo; if(id==='anywall' && Math.abs(g.position.z-1790)<5) return MF_CARDS.hiwall; if(id==='alku' && g.position.x<130 && g.position.z>1250 && g.position.z<1470) return MF_CARDS.board; if(/^mf_flaptor/.test(id) || (id==='any96' && g.position.z>2450)) return MF_CARDS.prtable;
       if(id==='rack' && g.position.x<60 && g.position.z>940 && g.position.z<1160) return MF_CARDS.supply; if(id==='mlocker'||id==='traycab'||id==='gshelf') return MF_CARDS.locker;
       if(id==='lectern' && Math.abs(g.position.z-1055)<5) return MF_CARDS.lectern; if(id==='wb120' && g.position.z>2450 && g.position.x<130) return MF_CARDS.screen; return null; }
     return mbCard?mbCard(g):null; };
@@ -8251,6 +8252,14 @@ const HANDS_VENUES=HANDS_VENUES_B, HANDS_PEOPLE=HANDS_PEOPLE_B;
         const f=mk(await S[iS](W,H)); f.position.set(-X,y,-1.8); f.rotation.y=Math.PI; g.add(f);   // 北面（裏返して見るので左右を反転）
         const b=mk(await N[iN](W,H)); b.position.set(-X,y,1.8); g.add(b); } }
     try{ renderer.shadowMap.needsUpdate=true; }catch(_){} }
+  // 入口のAny Wallに「shake」の立体ロゴを一体で取り付ける（ドラッグすると一緒に動く）（12/14）
+  function attachLogo(){ const on=window.HANDS_PLAN==='MF';
+    furniture.filter(g=>g.userData.spec.id==='anywall').forEach(g=>{ let lg=g.getObjectByName('mfLogo');
+      const want=on && !(Math.abs(g.position.z-1790)<5);
+      if(want && !lg){ lg=new THREE.Group(); lg.name='mfLogo'; try{ NB.mf_sign(lg,{w:80,d:6,h:25,noBase:true,lw:80}); }catch(e){ console.warn('logo',e); return; }
+        lg.position.set(0,8+172*0.32+2.2,-12); lg.traverse(o=>{ o.userData.mfHi=true; }); g.add(lg); try{ renderer.shadowMap.needsUpdate=true; }catch(_){} }
+      if(lg) lg.visible=want; }); }
+  setInterval(attachLogo,700);
   setInterval(()=>{ if(window.HANDS_PLAN==='MF') hiWallDecorate().catch(e=>console.warn('hiwall',e)); },1200);
   render();
   setTimeout(()=>{ relabelZoneButtons('B'); set(plan==='mb_b'?'MB':'MF'); },900);   // 開いたら統合案から見せる（&plan=mb_b ならB案）
