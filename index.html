@@ -8286,7 +8286,7 @@ const HANDS_VENUES=HANDS_VENUES_B, HANDS_PEOPLE=HANDS_PEOPLE_B;
   function p3Now(){ return snapshot().filter(inP3).map(f=>({s:f.s,x:f.x,z:f.z,y:f.y||undefined,r:f.r})); }
   (async()=>{ let pub=null, loc=null; try{ const r=await fetch('p3.json?t='+Date.now(),{cache:'no-store'}); if(r.ok) pub=await r.json(); }catch(_){}
     try{ loc=JSON.parse(localStorage.getItem(P3KEY)||'null'); }catch(_){}
-    const use=(loc&&(!pub||String(loc.savedAt)>String(pub.savedAt)))?loc:pub;
+    const use=(P3EDIT&&loc&&(!pub||String(loc.savedAt)>String(pub.savedAt)))?loc:pub;
     if(use&&Array.isArray(use.items)){ applyP3(use.items); p3Src=(use===loc)?'このブラウザの下書き（まだ公開されていません）':'公開中の配置（p3.json）'; setTimeout(refreshMF,300); } else p3Panel(); })();
   function p3Download(){ const items=p3Now(); const data={app:'shake3d-p3',version:1,savedAt:new Date().toISOString(),items};
     try{ localStorage.setItem(P3KEY,JSON.stringify(data)); }catch(_){}
@@ -8318,7 +8318,8 @@ const HANDS_VENUES=HANDS_VENUES_B, HANDS_PEOPLE=HANDS_PEOPLE_B;
   #p3guide .dots{display:flex;gap:5px;justify-content:center;margin-top:10px}#p3guide .dots i{width:7px;height:7px;border-radius:50%;background:#D5DBD1}#p3guide .dots i.on{background:#2E7D32}
   #p3guide a{color:#2F6FB0;font-weight:700}`;
   document.head.appendChild(p3css);
-  function p3Panel(){ const sw=document.getElementById('hsw'); if(!sw) return; let b=document.getElementById('p3box');
+  const P3EDIT=false;   // P3の並びは公開の p3.json で確定したので、編集パネルは出さない（12/22 白川さん）。また編集するときは true に
+  function p3Panel(){ if(!P3EDIT){ const x=document.getElementById('p3box'); if(x) x.remove(); return; } const sw=document.getElementById('hsw'); if(!sw) return; let b=document.getElementById('p3box');
     if(!b){ b=document.createElement('div'); b.id='p3box'; const lk=document.getElementById('hlock'); if(lk&&lk.nextSibling) sw.insertBefore(b,lk.nextSibling); else sw.appendChild(b); }
     b.style.display=(window.HANDS_PLAN==='MF')?'':'none';
     const cnt=id=>furniture.filter(g=>g.userData.spec&&g.userData.spec.id===id).length, max=id=>(PALETTE.find(p=>p.id===id)||{}).qty;
@@ -8349,7 +8350,7 @@ const HANDS_VENUES=HANDS_VENUES_B, HANDS_PEOPLE=HANDS_PEOPLE_B;
   setInterval(()=>{ document.querySelectorAll('#p3box button[data-add]').forEach(bt=>{ const id=bt.dataset.add, t=P3TYPES.find(x=>x[0]===id); if(!t) return; const n=furniture.filter(g=>g.userData.spec&&g.userData.spec.id===id).length, m=(PALETTE.find(p=>p.id===id)||{}).qty; const h=`${t[1]}　${n}/${m}<small>${t[2]}</small>`; if(bt.innerHTML!==h) bt.innerHTML=h; }); },600);
   // グレー棚：備品写真どおり、上の段のフラップは閉じ、下の2段は跳ね上げて棚が見える状態にする（12/22）
   setInterval(()=>{ if(window.HANDS_PLAN!=='MF') return; furniture.forEach(g=>{ if(g.userData.spec&&g.userData.spec.id==='gshelf'&&!g.userData.p3fl&&g.userData.flaps&&g.userData.flaps.length===3){ g.userData.p3fl=true; g.userData.flaps.forEach((f,i)=>{ f.target=(i<2)?1:0; }); } }); },700);
-  setInterval(()=>{ const b=document.getElementById('p3box'); if(b) b.style.display=(window.HANDS_PLAN==='MF')?'':'none'; else p3Panel(); },1000);
+  if(P3EDIT) setInterval(()=>{ const b=document.getElementById('p3box'); if(b) b.style.display=(window.HANDS_PLAN==='MF')?'':'none'; else p3Panel(); },1000);
   const MF_Z=ORIG_Z.map(z=>/^プロジェクトルーム[12]/.test(z.t)? MF_ZONE_PR : /^プロジェクトルーム3/.test(z.t)? MF_ZONE_P3 : /^小上がり/.test(z.t)? MF_ZONE_BOARD : z);
 
   // 説明カード：統合案では、足したものだけ専用の説明。ほかはshake hands案の説明のまま
@@ -8566,6 +8567,59 @@ const HANDS_VENUES=HANDS_VENUES_B, HANDS_PEOPLE=HANDS_PEOPLE_B;
     if(t==='q'){ x.beginPath(); x.arc(cx,cy,s*1.7,0,7); x.fill(); window.HWALL.txt(x,'Q',cx,cy-s*1.15,s*2.2,acc,900,'center'); }
     if(t==='hands'){ x.lineWidth=s*.3; x.beginPath(); x.arc(cx-s*.75,cy,s*1.15,0,7); x.stroke(); x.strokeStyle='#F4D03F'; x.beginPath(); x.arc(cx+s*.75,cy,s*1.15,0,7); x.stroke(); }
     x.restore(); }
+  // プロジェクトルーム1・2の左の壁（入って左＝東の壁、マグネットがつく）：shake handsの活動ボード（12/22）
+  const prWall=new THREE.Group(); prWall.name='mfPRWall'; prWall.visible=false; scene.add(prWall);
+  function prBoard(){ const Hw=window.HWALL; const W=250, H=125; const [c,x]=Hw.canvas(W,H); x.clearRect(0,0,W,H);
+    const mag=(X,Y,col)=>{ x.fillStyle='rgba(0,0,0,.25)'; x.beginPath(); x.arc(X+.3,Y+.4,1.5,0,7); x.fill(); x.fillStyle=col; x.beginPath(); x.arc(X,Y,1.5,0,7); x.fill(); x.fillStyle='rgba(255,255,255,.5)'; x.beginPath(); x.arc(X-.5,Y-.5,.5,0,7); x.fill(); };
+    const sheet=(X,Y,w,h,bg,rot,mc)=>{ x.save(); x.translate(X+w/2,Y+h/2); x.rotate(rot||0); x.translate(-w/2,-h/2); x.fillStyle='rgba(0,0,0,.15)'; x.fillRect(.5,.7,w,h); x.fillStyle=bg; x.fillRect(0,0,w,h); return ()=>{ mag(w*0.15,2.2,mc); mag(w*0.85,2.2,mc); x.restore(); }; };
+    const T=(s,X,Y,z,col,wt,al,mw)=>fitTxt(x,s,X,Y,z,col,wt,al,mw);
+    // 見出しの帯
+    let end=sheet(2,2,118,16,'#1F3A2B',-.004,'#DCE11E'); T('shake handsプロジェクト',4,3.4,5.6,'#FFFFFF',900,'left',110); T('活動ボード ― マグネットで自由に貼りかえ',4,10.4,3.2,'#DCE11E',800,'left',110); end();
+    // 活動計画
+    end=sheet(2,22,118,58,'#FFFFFF',.003,'#E8912D'); x.fillStyle='#E8912D'; x.fillRect(0,0,118,8); T('活動計画（2026年度 後期〜新年度）',3,1.6,4,'#FFFFFF',900,'left',112);
+    [['1月','配置案を確定する','#2E7D32'],['2月','新しいshakeの使い方・ルールを考える','#2F86C3'],['3月','家具の入れ替え','#8E44AD'],['4月','新しいshakeのスタート','#C0392B']].forEach((m,i)=>{ const Y=11+i*11.5;
+      x.fillStyle=m[2]; Hw.rr(x,3,Y,15,9,1.4,m[2]); T(m[0],10.5,Y+2,4.4,'#FFFFFF',900,'center'); x.fillStyle='#F3F1EA'; x.fillRect(20,Y,95,9); T(m[1],22,Y+2.4,3.6,'#1A1A1A',800,'left',90); });
+    x.fillStyle='#F6E27A'; x.save(); x.translate(88,48); x.rotate(.06); x.fillRect(0,0,24,8); T('ここに付箋で追加',2,2.4,2.6,'#555',700,'left',21); x.restore(); end();
+    // 次のミーティング
+    end=sheet(2,85,118,37,'#FFF8DC',-.006,'#2F86C3'); T('つぎのミーティング',3,4,4.6,'#2F6FB0',900,'left',110); x.fillStyle='#FFFFFF'; x.fillRect(3,11,112,10); T('日時：　　月　　日（　）　　：　　〜　　　場所：shake',5,13.6,3.6,'#333',700,'left',108);
+    T('話すこと',3,24,3.6,'#1A1A1A',900); ['・ ','・ ','・ '].forEach((s,i)=>{ x.fillStyle='#D9D3C0'; x.fillRect(5,30+i*2.8,100,.3); }); end();
+    // メンバー表（参加団体）
+    end=sheet(125,2,123,72,'#FFFFFF',.004,'#2E7D32'); x.fillStyle='#2E7D32'; x.fillRect(0,0,123,8); T('メンバー表（参加している団体）',3,1.6,4,'#FFFFFF',900,'left',117);
+    const cols=['#E8912D','#2F86C3','#8E44AD','#C0392B','#16A085','#D35400','#34495E','#E2B100'];
+    for(let k=0;k<8;k++){ const X=3+(k%2)*60, Y=11+Math.floor(k/2)*15; x.fillStyle='#F5F3EE'; x.fillRect(X,Y,57,13); x.fillStyle=cols[k]; x.beginPath(); x.arc(X+6.5,Y+6.5,4.6,0,7); x.fill(); T('団体名',X+13,Y+2,3.4,'#1A1A1A',900); T('代表・活動日・ひとこと',X+13,Y+7.4,2.4,'#888',600,'left',42); }
+    end();
+    // やること・やってる・できた
+    end=sheet(125,78,123,44,'#FFFFFF',-.003,'#8E44AD'); const K=[['やること','#E8912D',['ルールの案を出す','備品の棚卸し']],['やってる','#2F86C3',['P3の物の置き方','掲示物づくり']],['できた','#2E7D32',['声のひろば','アンケートのまとめ']]];
+    K.forEach((k,i)=>{ const X=3+i*40; x.fillStyle=k[1]; x.fillRect(X,3,38,6.5); T(k[0],X+19,4.2,3.6,'#FFFFFF',900,'center'); k[2].forEach((s,j)=>{ x.save(); x.translate(X+3,13+j*14); x.rotate((j%2?.04:-.03)); x.fillStyle=['#F6E27A','#F2B5C4','#AFD3EE','#BFE3A6'][(i+j)%4]; x.fillRect(0,0,32,11); fitTxt(x,s,2,3.4,3,'#333',800,'left',28); x.restore(); }); });
+    end();
+    return c; }
+  async function prWallBuild(){ if(prWall.userData.done||!window.HWALL) return; prWall.userData.done=true;
+    const Hw=window.HWALL, W=250, H=125; const m=Hw.plane(prBoard(),W,H); m.material.transparent=true; m.position.set(455.2,95+H/2,2465+12+W/2); m.rotation.y=-Math.PI/2; prWall.add(m);
+    // マグネットのつく壁であることがわかるよう、薄いスチールの面
+    const st=new THREE.Mesh(new THREE.PlaneGeometry(262,150),new THREE.MeshStandardMaterial({color:0xE9ECEA,roughness:.35,metalness:.25})); st.position.set(455.6,88+75,2465+12+W/2); st.rotation.y=-Math.PI/2; prWall.add(st);
+    // 団体紹介チラシのポケット（マグネット式の透明ポケット×6）を、ボードの下に（12/22）
+    const pk=new THREE.MeshStandardMaterial({color:0xFFFFFF,transparent:true,opacity:.28,roughness:.1,metalness:.1});
+    const fcol=['#E8912D','#2F86C3','#8E44AD','#C0392B','#16A085','#D35400'];
+    const lab=(()=>{ const [c,x]=Hw.canvas(250,10); x.fillStyle='#1F3A2B'; x.fillRect(0,0,250,10); fitTxt(x,'団体紹介チラシ　ご自由にお取りください',4,2.2,5.4,'#FFFFFF',900,'left',240); return c; })();
+    const lb=Hw.plane(lab,250,10); lb.position.set(455.1,88,2477+125); lb.rotation.y=-Math.PI/2; prWall.add(lb);
+    for(let i=0;i<6;i++){ const zc=2477+20+i*42, yc=62;
+      const fl=(()=>{ const [c,x]=Hw.canvas(21,29.7); x.fillStyle='#FFFFFF'; x.fillRect(0,0,21,29.7); x.fillStyle=fcol[i]; x.fillRect(0,0,21,12); x.fillStyle='rgba(255,255,255,.35)'; x.beginPath(); x.arc(15,4,6,0,7); x.fill();
+        fitTxt(x,'団体名',2,13.4,3.4,'#1A1A1A',900,'left',17); x.fillStyle='#D5D0C6'; [18.5,20.5,22.5].forEach(y=>x.fillRect(2,y,16,.8)); x.fillStyle=fcol[i]; x.fillRect(2,25.5,9,2.4); return c; })();
+      const f=Hw.plane(fl,21,29.7); f.position.set(454.6,yc+3,zc); f.rotation.y=-Math.PI/2; prWall.add(f);
+      const back=new THREE.Mesh(new THREE.BoxGeometry(2.6,24,23),pk); back.position.set(454.1,yc-2,zc); prWall.add(back);
+      const lip=new THREE.Mesh(new THREE.BoxGeometry(2.6,1,23),new THREE.MeshStandardMaterial({color:0xDDE3E6,roughness:.3})); lip.position.set(452.9,yc-13.5,zc); prWall.add(lip); }
+    // ロッカーの上：「団体ロッカー」の案内サイン、団体ファイルのボックス、小さな観葉植物（12/22）
+    const top=112, M=(c,r=.6,e={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:r},e)), B=(w,h,dd,x,y,z,m)=>{ const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,dd),m); o.position.set(x,y,z); o.castShadow=true; prWall.add(o); return o; };
+    const sg=(()=>{ const [c,x]=Hw.canvas(29.7,21); x.fillStyle='#FFFFFF'; x.fillRect(0,0,29.7,21); x.fillStyle='#2E7D32'; x.fillRect(0,0,29.7,6); fitTxt(x,'団体ロッカー',2,1.2,3.6,'#FFFFFF',900,'left',26);
+      [['1つの扉＝1つの団体','#1A1A1A'],['名札を投函口の下に','#1A1A1A'],['空きの相談はshakeスタッフへ','#2E7D32']].forEach((t,i)=>fitTxt(x,t[0],2,8+i*4,2.5,t[1],800,'left',26)); return c; })();
+    const sgm=Hw.plane(sg,29.7,21); sgm.position.set(321.5,top+12,2752); sgm.rotation.y=Math.PI; sgm.rotation.x=-0.12; prWall.add(sgm);
+    B(30,1,8,321.5,top+0.5,2756,M(0xE8EEF0,.2,{transparent:true,opacity:.5})); B(30,22,0.6,321.5,top+11,2752.6,M(0xE8EEF0,.2,{transparent:true,opacity:.35}));
+    [['#2F86C3',380],['#E8912D',392],['#2E7D32',404]].forEach(([c,xx],i)=>{ const b=B(10,26,30,xx,top+13,2765,M(new THREE.Color(c),.55)); const lbl=(()=>{ const [cv,x]=Hw.canvas(10,26); x.fillStyle=c; x.fillRect(0,0,10,26); x.fillStyle='#FFFFFF'; x.fillRect(1.5,3,7,10); fitTxt(x,'団体',5,4.5,2.4,'#333',900,'center',6.5); fitTxt(x,'ファイル',5,8.2,1.7,'#333',800,'center',6.5); return cv; })();
+      const p=Hw.plane(lbl,10,26); p.position.set(xx,top+13,2749.9); p.rotation.y=Math.PI; prWall.add(p); });
+    const pot=new THREE.Mesh(new THREE.CylinderGeometry(6,5,11,20),M(0xF2EFE8,.5)); pot.position.set(438,top+5.5,2764); prWall.add(pot);
+    const lv=M(0x4E8A3E,.7); for(let k=0;k<9;k++){ const s=new THREE.Mesh(new THREE.SphereGeometry(4.2,10,8),lv); const a=k*0.7; s.scale.set(1,1.4,.5); s.position.set(438+Math.cos(a)*4,top+15+(k%3)*4.5,2764+Math.sin(a)*4); s.rotation.y=a; prWall.add(s); }
+    try{ renderer.shadowMap.needsUpdate=true; }catch(_){} }
+  setInterval(()=>{ prWall.visible=(window.HANDS_PLAN==='MF'); if(prWall.visible) prWallBuild(); },800);
   // 文字が枠からはみ出さないよう、幅に合わせて縮める（12/22）
   function fitTxt(x,s,X,Y,size,color,weight,align,maxW){ let z=size; window.HWALL.txt(x,'',X,Y,z,color,weight,align);
     const w=x.measureText(s).width; if(maxW && w>maxW*.95) z=size*maxW*.95/w; window.HWALL.txt(x,s,X,Y,z,color,weight,align); return z; }
