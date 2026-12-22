@@ -6172,7 +6172,7 @@ addEventListener('resize',()=>{
   P('p3blackB','黒棚B（プロジェクトルーム3）',96,54,191,0x26272A,{isNew:false,qty:2,tiers:6,nb:'p3black'});
   P('p3slock','小型ロッカー（プロジェクトルーム3）',51.5,38,88,0xB9BCB8,{isNew:false,qty:1});
   PALETTE.find(p=>p.id==='p3blackA').nb='p3black';
-  { const g=PALETTE.find(p=>p.id==='gshelf'); if(g) g.qty=1; const m=PALETTE.find(p=>p.id==='mlocker'); if(m){ m.name='メールロッカー（プロジェクトルーム3・6扉）'; m.qty=2; m.mlocker=false; m.nb='p3mlocker'; } }
+  { const g=PALETTE.find(p=>p.id==='gshelf'); if(g) g.qty=2; const m=PALETTE.find(p=>p.id==='mlocker'); if(m){ m.name='メールロッカー（プロジェクトルーム3・6扉）'; m.qty=2; m.mlocker=false; m.nb='p3mlocker'; } }
   P('mb_lbench','【B案・造作】L型ベンチ（R1800・H1200・植栽つき）',190,560,124,OAK);
   P('mb_round','【B案】コクヨ Franka 円形テーブル φ600（TFK-SC0606MM）',60,60,72,OAK);
   P('mb_picnic','【B案】イトーキ フロウラウンジ テーブル&ベンチ W1400（LAZ-14RM-T122）',140,173,72,0xC9A273);
@@ -8342,6 +8342,8 @@ const HANDS_VENUES=HANDS_VENUES_B, HANDS_PEOPLE=HANDS_PEOPLE_B;
       <div class="dots">${P3STEPS.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>
       <div class="nav"><button data-g="close">閉じる</button><span>${i>0?`<button data-g="${i-1}">戻る</button> `:''}${i<P3STEPS.length-1?`<button class="p" data-g="${i+1}">次へ</button>`:`<button class="p" data-g="close">はじめる</button>`}</span></div></div>`;
     o.onclick=e=>{ const t=e.target.closest('button'); if(e.target===o){ o.remove(); return; } if(!t) return; const g=t.dataset.g; if(g==='close') o.remove(); else p3Guide(+g); }; }
+  // 棚の数（置いた数／台数）をこまめに更新する
+  setInterval(()=>{ document.querySelectorAll('#p3box button[data-add]').forEach(bt=>{ const id=bt.dataset.add, t=P3TYPES.find(x=>x[0]===id); if(!t) return; const n=furniture.filter(g=>g.userData.spec&&g.userData.spec.id===id).length, m=(PALETTE.find(p=>p.id===id)||{}).qty; const h=`${t[1]}　${n}/${m}<small>${t[2]}</small>`; if(bt.innerHTML!==h) bt.innerHTML=h; }); },600);
   // グレー棚：備品写真どおり、上の段のフラップは閉じ、下の2段は跳ね上げて棚が見える状態にする（12/22）
   setInterval(()=>{ if(window.HANDS_PLAN!=='MF') return; furniture.forEach(g=>{ if(g.userData.spec&&g.userData.spec.id==='gshelf'&&!g.userData.p3fl&&g.userData.flaps&&g.userData.flaps.length===3){ g.userData.p3fl=true; g.userData.flaps.forEach((f,i)=>{ f.target=(i<2)?1:0; }); } }); },700);
   setInterval(()=>{ const b=document.getElementById('p3box'); if(b) b.style.display=(window.HANDS_PLAN==='MF')?'':'none'; else p3Panel(); },1000);
