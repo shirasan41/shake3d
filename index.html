@@ -6151,16 +6151,19 @@ addEventListener('resize',()=>{
     bx(g,1.2,14,2,-s.w/2+5,s.h*0.55,s.d/2+1.2,MBM(0x6E7276,.3,{metalness:.7}));
     bx(g,9,12,1.4,s.w/2-9,s.h*0.62,s.d/2+1,MBM(0x1E1F22,.4)); bx(g,5.5,4,0.6,s.w/2-9,s.h*0.655,s.d/2+1.8,MBM(0x5FD1B7,.4,{emissive:0x2A8A75,emissiveIntensity:.6})); }; }
   // プロジェクトルーム3の棚（備品写真.pdf の実寸 8/30）
-  NB.p3black=function(g,s){ const k=MBM(0x26272A,.55,{metalness:.35}), sh=MBM(0x303135,.5,{metalness:.3}); const W=s.w, D=s.d, H=s.h, t=2.4;
-    [[-W/2+t/2,-D/2+t/2],[W/2-t/2,-D/2+t/2],[-W/2+t/2,D/2-t/2],[W/2-t/2,D/2-t/2]].forEach(([x,z])=>bx(g,t,H,t,x,H/2,z,k));
-    bx(g,W,H-4,0.8,0,H/2,-D/2+0.4,sh); const n=s.tiers||5; for(let i=0;i<n;i++){ const y=4+i*(H-6)/(n-1); bx(g,W-1,1.6,D-1,0,y,0,sh); }
-    if(s.doors){ bx(g,W/2-1,H*0.42,1,-W/4,H*0.22,D/2-0.3,k); bx(g,W/2-1,H*0.42,1,W/4,H*0.22,D/2-0.3,k); bx(g,1,8,1.6,-2,H*0.3,D/2+0.6,MBM(0xBFC3C6,.3,{metalness:.8})); bx(g,1,8,1.6,2,H*0.3,D/2+0.6,MBM(0xBFC3C6,.3,{metalness:.8})); } };
-  NB.p3slock=function(g,s){ const b=MBM(0xB9BCB8,.5,{metalness:.2}); bx(g,s.w,s.h,s.d,0,s.h/2,0,b);
-    [0,1].forEach(i=>{ const y=s.h*(i?0.74:0.27); bx(g,s.w-3,s.h/2-3,0.8,0,y,s.d/2+0.4,MBM(0xC9CCC8,.45)); bx(g,6,1.2,1.4,s.w/2-8,y,s.d/2+1,MBM(0x5A5E62,.3,{metalness:.7}));
-      for(let k=0;k<4;k++) bx(g,s.w*0.5,0.5,0.4,-4,y+s.h*0.12-k*1.6,s.d/2+0.9,MBM(0x8E928E,.6)); }); };
+  // 黒棚A・B：前が開いた黒い仕分け棚。各段に斜めの仕切りが2枚（3列）入る（備品写真.pdf）
+  NB.p3black=function(g,s){ const k=MBM(0x2A2C30,.45,{metalness:.4}), sh=MBM(0x3A3C41,.45,{metalness:.35}), dvm=MBM(0x55585E,.4,{metalness:.4}); const W=s.w, D=s.d, H=s.h, t=2.2, n=s.tiers||5;
+    bx(g,t,H,D,-W/2+t/2,H/2,0,k); bx(g,t,H,D,W/2-t/2,H/2,0,k); bx(g,W,H-2,0.8,0,H/2,-D/2+0.4,sh); bx(g,W,2,D,0,H-1,0,k); bx(g,W,6,D,0,3,0,k);
+    for(let i=0;i<n;i++){ const y=6+i*(H-8)/n; const sl=bx(g,W-2*t,1.4,D-2,0,y+2,0,sh); sl.rotation.x=-0.12; bx(g,W-2*t,3,1,0,y+1.5,D/2-1,k);
+      [-1,1].forEach(c=>{ const dv=bx(g,1,(H-8)/n*0.6,D*0.65,c*W/6,y+(H-8)/n*0.32,-D*0.05,dvm); dv.rotation.x=0.35; }); }
+    if(s.flaps) for(let c=-1;c<=1;c++){ const f=bx(g,W/3-3,(H-8)/n*0.8,0.8,c*W/3,H-(H-8)/n*0.45,D/2-4,MBM(0x2A2B2F,.4,{metalness:.3})); f.rotation.x=0.25; } };
+  // 小型ロッカー：片開きの扉1枚、中は棚2枚
+  NB.p3slock=function(g,s){ const b=MBM(0xCFCBC0,.5,{metalness:.15}); bx(g,s.w,s.h,s.d,0,s.h/2,0,b);
+    bx(g,s.w-3,s.h-4,0.8,0,s.h/2,s.d/2+0.4,MBM(0xD8D4C9,.45)); bx(g,2.4,9,1.6,-s.w/2+6,s.h*0.5,s.d/2+1,MBM(0x8A8D88,.35,{metalness:.6}));
+    bx(g,8,5,0.4,s.w/2-9,s.h*0.85,s.d/2+0.9,MBM(0xF2F2EE,.6)); };
   const P=(id,name,w,d,h,color,extra)=>PALETTE.push(Object.assign({id,name,w,d,h,color,qty:99,isNew:true,nb:id},extra||{}));
-  P('p3blackA','黒棚A（プロジェクトルーム3）',96,46,190,0x26272A,{isNew:false,qty:2,tiers:5});
-  P('p3blackB','黒棚B（プロジェクトルーム3）',96,54,191,0x26272A,{isNew:false,qty:2,tiers:5,doors:true,nb:'p3black'});
+  P('p3blackA','黒棚A（プロジェクトルーム3）',96,46,190,0x26272A,{isNew:false,qty:2,tiers:5,flaps:true});
+  P('p3blackB','黒棚B（プロジェクトルーム3）',96,54,191,0x26272A,{isNew:false,qty:2,tiers:6,nb:'p3black'});
   P('p3slock','小型ロッカー（プロジェクトルーム3）',51.5,38,88,0xB9BCB8,{isNew:false,qty:1});
   PALETTE.find(p=>p.id==='p3blackA').nb='p3black';
   { const g=PALETTE.find(p=>p.id==='gshelf'); if(g) g.qty=1; const m=PALETTE.find(p=>p.id==='mlocker'); if(m){ m.name='メールロッカー（プロジェクトルーム3）'; m.qty=2; } }
@@ -8283,9 +8286,13 @@ const HANDS_VENUES=HANDS_VENUES_B, HANDS_PEOPLE=HANDS_PEOPLE_B;
     p3Panel(); p3Guide(5); }
   function p3Add(id){ if(window.HANDS_LOCK){ try{ window.handsSetLock(false); }catch(_){} }
     const g=addFurn(id,552,2625,0,true); if(!g){ alert('この棚は、もう全部置いてあります（備品写真.pdfの台数まで）。'); return; }
-    g.userData.lock=false; try{ select(g); }catch(_){} p3Panel(); try{ renderer.shadowMap.needsUpdate=true; }catch(_){} }
-  function p3Sel(){ try{ return (typeof selected!=='undefined'&&selected&&inP3({x:selected.position.x,z:selected.position.z}))?selected:null; }catch(_){ return null; } }
-  function p3Rot(){ const g=p3Sel(); if(!g){ alert('先に、回したい棚をクリックして選んでください。'); return; } g.rotation.y+=Math.PI/2; try{ renderer.shadowMap.needsUpdate=true; }catch(_){} }
+    g.userData.lock=false; p3Last=g; try{ select(g); }catch(_){} p3Panel(); try{ renderer.shadowMap.needsUpdate=true; }catch(_){} }
+  let p3Last=null;   // 最後に追加・選択したP3の棚（選択が外れても回せるように）
+  const isP3g=g=>g&&furniture.includes(g)&&inP3({x:g.position.x,z:g.position.z});
+  function p3Sel(){ try{ if(typeof selected!=='undefined'&&isP3g(selected)) p3Last=selected; }catch(_){} return isP3g(p3Last)?p3Last:null; }
+  setInterval(()=>{ const g=p3Sel(), el=document.getElementById('p3cur'); if(el){ const n=g?((P3TYPES.find(t=>t[0]===g.userData.spec.id)||[0,g.userData.spec.name])[1]+'（'+(((Math.round(THREE.MathUtils.radToDeg(g.rotation.y))%360)+360)%360)+'°）'):'なし（棚をクリック）'; if(el.textContent!==n) el.textContent=n; } },300);
+  window.addEventListener('keydown',e=>{ if(window.HANDS_PLAN!=='MF'||/INPUT|TEXTAREA/.test((e.target||{}).tagName||'')) return; if((e.key==='r'||e.key==='R')&&p3Sel()){ e.stopImmediatePropagation(); e.preventDefault(); p3Rot(e.shiftKey?-15:15); } },true);
+  function p3Rot(deg){ const g=p3Sel(); if(!g){ try{ flash('先に、回したい棚をクリックして選んでください'); }catch(_){ alert('先に、回したい棚をクリックして選んでください。'); } return; } g.rotation.y+=THREE.MathUtils.degToRad(deg||90); g.updateMatrixWorld(true); try{ renderer.shadowMap.needsUpdate=true; }catch(_){} }
   function p3Del(){ const g=p3Sel(); if(!g){ alert('先に、消したい棚をクリックして選んでください。'); return; } try{ removeFurn(g); select(null); }catch(e){ try{ deleteSelection(); }catch(_){} } p3Panel(); }
   async function p3Reset(){ if(!confirm('このブラウザの下書きを消して、公開中の配置に戻しますか？')) return; try{ localStorage.removeItem(P3KEY); }catch(_){} location.reload(); }
   const p3css=document.createElement('style'); p3css.textContent=`#p3box{border:1px solid #CBD3C6;background:#F6F8F3;border-radius:10px;padding:8px;margin:8px 0;font-size:12px;color:#26312A}
@@ -8308,18 +8315,20 @@ const HANDS_VENUES=HANDS_VENUES_B, HANDS_PEOPLE=HANDS_PEOPLE_B;
     const cnt=id=>furniture.filter(g=>g.userData.spec&&g.userData.spec.id===id).length, max=id=>(PALETTE.find(p=>p.id===id)||{}).qty;
     b.innerHTML=`<div class="t"><span>プロジェクトルーム3の棚</span><button class="g" data-a="guide">使い方</button></div><div class="src">いま表示：${p3Src}</div>
       <div style="font-weight:700">棚を追加（部屋の中に出ます）</div><div class="grid">${P3TYPES.map(([id,n,sz])=>`<button data-add="${id}">${n}　${cnt(id)}/${max(id)}<small>${sz}</small></button>`).join('')}</div>
-      <div class="row"><button data-a="rot">選んだ棚を90°回す</button><button data-a="del">選んだ棚を消す</button></div>
+      <div style="margin:2px 0 3px">選んでいる棚：<b id="p3cur">なし（棚をクリック）</b></div>
+      <div class="row"><button data-rot="-90">↺ 90°</button><button data-rot="-15">↺ 15°</button><button data-rot="15">↻ 15°</button><button data-rot="90">↻ 90°</button></div>
+      <div class="row" style="margin-top:4px"><button data-a="del">選んだ棚を消す</button></div>
       <button class="full save" data-a="save">P3の配置を保存（p3.jsonを書き出し）</button>
       <div class="row" style="margin-top:4px"><button data-a="view">P3を見る</button><button data-a="reset">公開中の配置に戻す</button></div>`;
     b.onclick=e=>{ e.stopPropagation(); const t=e.target.closest('button'); if(!t) return; const ad=t.dataset.add, a=t.dataset.a;
-      if(ad) p3Add(ad); else if(a==='rot') p3Rot(); else if(a==='del') p3Del(); else if(a==='save') p3Download(); else if(a==='reset') p3Reset(); else if(a==='guide') p3Guide(0);
+      if(ad) p3Add(ad); else if(t.dataset.rot) p3Rot(+t.dataset.rot); else if(a==='del') p3Del(); else if(a==='save') p3Download(); else if(a==='reset') p3Reset(); else if(a==='guide') p3Guide(0);
       else if(a==='view'){ try{ flyTo([520,780,2560],[520,0,2630]); }catch(_){ document.getElementById('v-p1')&&0; } } }; }
   const P3STEPS=[
     ['プロジェクトルーム3の棚を、自分で並べて保存できます','このパネルで棚を足したり動かしたりして、「P3の配置を保存」を押すと、p3.json というファイルができます。それをGitHubにアップロードすると、公開中の3Dモデルがその並びになります。'],
     ['① 部屋を見る','パネルの「P3を見る」を押すと、プロジェクトルーム3を上から見る位置にカメラが動きます。マウスの右ドラッグで向きを、ホイールで寄り・引きを変えられます。'],
     ['② 動かせる状態にする','パネルいちばん上の「家具は固定中」を押して、「家具を動かせます」にします。棚を追加すると、自動で動かせる状態になります。'],
     ['③ 棚を足す・動かす','「棚を追加」のボタンを押すと、部屋の中に棚が出ます（数字は、置いた数／備品写真.pdfの台数）。棚はドラッグで動かします。壁や他の棚に重なると赤くなります。'],
-    ['④ 向きを変える・消す','棚をクリックして選んでから、「選んだ棚を90°回す」「選んだ棚を消す」を押します。'],
+    ['④ 向きを変える・消す','棚をクリックして選ぶと、パネルの「選んでいる棚」に名前と角度が出ます。「↺ 90°」「↺ 15°」「↻ 15°」「↻ 90°」で回し、「選んだ棚を消す」で消せます。キーボードのRでも15°ずつ回せます（Shift+Rで逆回り）。'],
     ['⑤ 保存する','「P3の配置を保存」を押すと、p3.json がダウンロードされます。このブラウザにも下書きとして残るので、閉じても続きから作業できます（ただし、まだ公開はされていません）。'],
     ['⑥ 公開する（上書き保存）','<a href="https://github.com/shirasan41/shake3d/upload/main" target="_blank">GitHubのアップロード画面</a>を開き、ダウンロードした p3.json をドラッグして「Commit changes」を押します。1〜2分で、公開中の3Dモデルのプロジェクトルーム3がその並びになります。何度でも、同じ手順で上書きできます。<br>やり直したいときは「公開中の配置に戻す」で下書きを消せます。']];
   function p3Guide(i){ let o=document.getElementById('p3guide'); if(!o){ o=document.createElement('div'); o.id='p3guide'; document.body.appendChild(o); }
