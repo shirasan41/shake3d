@@ -6358,8 +6358,8 @@ addEventListener('resize',()=>{
     ringrug:{t:'入口の輪の下の丸いラグ',tag:'統合案・あればよいもの',d:'バケツ型スツール8脚と丸テーブルの下に丸いラグを敷き、入口の輪の「領域」をはっきりさせます（12/14）。広場のソファの下のラグとそろえています。',n:'なくても成り立ちます。色・素材・大きさは要検討。'},
     board:{t:'縦型ホワイトボードの置き場（小上がりだった柱間）',tag:'統合案・今あるもの',d:'小上がり（畳の台・Yogibo・ちゃぶ台）はやめて、この窓際の柱間を縦型ホワイトボードの置き場にしました（12/14）。ボード置き場は1か所に集めず、使う場所の近くに分けて置きます。入口の窓際の柱間に4枚（入口・広場用）、ここに3枚（台形テーブル・ハイデスクのエリア用）、ラボの窓際に4枚（ラボ用）。運ぶ距離が短くなって戻しやすく、1か所が壁のように見えることも避けられます。',
       n:'置き場が複数になるので、柱に「ボード置き場」の小さな表示を付けるなど、場所をはっきりさせたいところです。'},
-    locker:{t:'団体のロッカー・棚（今あるもの・プロジェクトルーム3）',tag:'今あるもの',d:'団体として抱えている物を置ける場所は、キャンパスの中でshakeしかありません。ロッカーをなくすと「家に持ち帰って」と言わなければならなくなるので、プロジェクトルーム3に団体用のロッカーを残し、みんなで使う物は窓際の棚に分けます（12/11の打ち合わせ）。'},
-    lectern:{t:'演台（今あるもの）',tag:'今あるもの',d:'演台は、モニター裏の窓際の柱間（ロッカーとラックの間）に置き、イベントのときにそこから前へ出して使います（12/14 白川さん）。プロジェクトルームには入れません（12/14）。'},
+    p3shelf:{t:'プロジェクトルーム3の棚（今あるもの）',tag:'今あるもの',d:'プロジェクトルーム3には、今ある棚を置きます（備品写真.pdfの実寸）。黒棚A 2台（H1900・W960・D460）、黒棚B 2台（H1910・W960・D540）、グレー棚 2台（H1100・W1000・D400）、トレー棚 1台（H1120・W900・D450）、小型ロッカー 1台（H880・W515・D380）。並べ方は、左のパネル「プロジェクトルーム3の棚」で動かして保存できます。'},
+    locker:{t:'団体のメールロッカー（今あるもの・プロジェクトルーム1・2の奥）',tag:'今あるもの',d:'団体として抱えている物を置ける場所は、キャンパスの中でshakeしかありません。1台に扉が6枚（2列×3段）のメールロッカー2台、合わせて12扉を、プロジェクトルーム1・2のいちばん奥（P2の奥のくぼみ）に、背中を壁につけて並べます（12/22 白川さん）。プロジェクトルーム3には、黒棚・グレー棚・トレー棚・小型ロッカーを置きます。',tag:'今あるもの',d:'演台は、モニター裏の窓際の柱間（ロッカーとラックの間）に置き、イベントのときにそこから前へ出して使います（12/14 白川さん）。プロジェクトルームには入れません（12/14）。'},
     screen:{t:'目隠しのホワイトボード（今あるもの）',tag:'今あるもの',d:'プロジェクトルーム1・2の窓側に積んだ背もたれのある椅子の前に、ホワイトボードを立てて目隠しにしています（12/14 白川さん）。ふだんは書くボードとしても使えます。'},
   };
   try{ const rk=PALETTE.find(p=>p.id==='rack'); if(rk) rk.qty=3; }catch(_){}   // 同じ折りたたみラックを並べられるように
@@ -8225,6 +8225,9 @@ const HANDS_VENUES=HANDS_VENUES_B, HANDS_PEOPLE=HANDS_PEOPLE_B;
     for(let i=out.length-1;i>=0;i--){ const f=out[i]; if((f.s==='chairWL'||f.s==='wb120') && f.z>2450 && f.x<470) out.splice(i,1); }
     [2530,2575].forEach(z=>[0,10,20,30].forEach(y=>out.push({s:'chairWL',x:42,z,y,r:90})));
     out.push({s:'wb120',x:100,z:2598,y:0,r:90});
+    // メールロッカー2台は、プロジェクトルーム1・2の奥（P2のいちばん奥のくぼみ）に、背中を壁につけて並べる（12/22 白川さん）
+    for(let i=out.length-1;i>=0;i--){ const f=out[i]; if(f.s==='mlocker') out.splice(i,1); }
+    out.push({s:'mlocker',x:321.5,z:2762,y:0,r:180},{s:'mlocker',x:411,z:2762,y:0,r:180});
     { const hs=out.filter(f=>f.s==='scrL' && Math.abs(f.z-1790)<5); if(hs.length===2){ hs.forEach(f=>out.splice(out.indexOf(f),1)); out.push({s:'anywall',x:361,z:1790,y:0,r:0,md:1,mfHi:1},{s:'anywall',x:521,z:1790,y:0,r:0,md:1,mfHi:1}); } }   // ハイデスクの島の間の仕切りもAny Wall 2台に（12/14）
     { const aw=out.find(f=>f.s==='anywall' && !f.mfHi && f.z<400), kt=out.find(f=>f.s==='kitchen' && f.z<400);   // 入口は左（東）から Any Wall（角度をつけて置く）→ポスタースタンド→ハイテーブル（12/14 白川さん）
       if(aw && kt){ aw.x=590; aw.z=285; aw.r=-35; kt.x=300; kt.z=290; kt.r=0; const ps=out.find(f=>f.s==='poster' && f.z<400); if(ps){ ps.x=430; } }   // 3点セットごと左（東）へ1m寄せる（12/14）
@@ -8267,7 +8270,7 @@ const HANDS_VENUES=HANDS_VENUES_B, HANDS_PEOPLE=HANDS_PEOPLE_B;
       out.push({s:'eboard',x:140,z:420,y:0,r:90});
     }
     out.push({s:'mf_curtW',x:(CFG.P1.open[0]+CFG.P2.open[1])/2,z:CFG.L-5,y:0,r:0});   // 入口は1つの広い開口にして、カーテン（扉のかわり）                              // 演台はつなげたプロジェクトルームへ
-    if(!out.some(f=>f.s==='mlocker')) out.push({s:'mlocker',x:490.5,z:2509,y:0,r:90},{s:'mlocker',x:490.5,z:2599,y:0,r:90},{s:'traycab',x:490.5,z:2689,y:0,r:90},{s:'gshelf',x:616,z:2710,y:0,r:270});   // 団体の物：P3（今ある棚）
+    if(!out.some(f=>f.s==='traycab')) out.push({s:'traycab',x:490.5,z:2689,y:0,r:90},{s:'gshelf',x:616,z:2710,y:0,r:270});   // ロッカー2台はP1・2へ移した（12/22）   // 団体の物：P3（今ある棚）
     return out; }
   window.MF_ITEMS=integrate(HANDS_ITEMS);
   window.MF_VENUES={}; Object.keys(HANDS_VENUES||{}).forEach(k=>{ window.MF_VENUES[k]=integrate(HANDS_VENUES[k]); });
@@ -8276,7 +8279,7 @@ const HANDS_VENUES=HANDS_VENUES_B, HANDS_PEOPLE=HANDS_PEOPLE_B;
      ・統合案の画面で棚を追加・移動 →「P3の配置を保存」で p3.json を書き出し（このブラウザにも下書きを残す）
      ・p3.json をGitHubにアップロードすると、公開版の統合案がその並びになる */
   const P3R={x0:462,x1:642,z0:2458,z1:2792}, inP3=f=>f.x>P3R.x0&&f.x<P3R.x1&&f.z>P3R.z0&&f.z<P3R.z1, P3KEY='shake3d-mf-p3';
-  const P3TYPES=[['p3blackA','黒棚A','H1900・W960・D460'],['p3blackB','黒棚B','H1910・W960・D540'],['gshelf','グレー棚','H1100・W1000・D400'],['mlocker','メールロッカー','H1120・W900・D450'],['traycab','トレー棚','H1120・W900・D450'],['p3slock','小型ロッカー','H880・W515・D380']];
+  const P3TYPES=[['p3blackA','黒棚A','H1900・W960・D460'],['p3blackB','黒棚B','H1910・W960・D540'],['gshelf','グレー棚','H1100・W1000・D400'],['traycab','トレー棚','H1120・W900・D450'],['p3slock','小型ロッカー','H880・W515・D380']];
   let p3Src='公開中の配置';
   function applyP3(items){ [window.MF_ITEMS,...Object.values(window.MF_VENUES)].forEach(L=>{ for(let i=L.length-1;i>=0;i--) if(inP3(L[i])) L.splice(i,1); items.forEach(f=>L.push(Object.assign({},f))); }); }
   function refreshMF(){ if(window.HANDS_PLAN==='MF'){ try{ window.handsPlan('MF'); }catch(e){ console.warn('p3',e); } } p3Panel(); }
@@ -8355,7 +8358,7 @@ const HANDS_VENUES=HANDS_VENUES_B, HANDS_PEOPLE=HANDS_PEOPLE_B;
     if(window.HANDS_PLAN==='MF'){ if(/^mf_curt/.test(id)){ try{ const ev=window.event; if(ev && (ev.type==='pointerup'||ev.type==='click') && g.userData.toggleCurtain) g.userData.toggleCurtain(); }catch(_){} return MF_CARDS.curtain; }   // 押したときだけ開け閉め（マウスを乗せただけでは動かさない）
       if(/^stool[WB]$/.test(id) && g.position.x<120 && g.position.z>620 && g.position.z<800) return HANDS_INFO.stack;   // モニター北側の柱間に積んだハイチェア
       if(/^bt[RGB]$/.test(id) && g.position.x<120 && g.position.z>300 && g.position.z<540) return MF_CARDS.btstack; if(/^bt[RGB]$/.test(id) && g.position.z<700 && g.position.z>250) return MF_CARDS.cube; if(id==='mf_materibo') return MF_CARDS.materibo; if(id==='mf_ringrug') return MF_CARDS.ringrug; if(id==='mf_logo' || (id==='anywall' && g.getObjectByName && g.getObjectByName('mfLogo') && g.getObjectByName('mfLogo').visible)) return MF_CARDS.logo; if(id==='anywall' && Math.abs(g.position.z-1790)<5) return MF_CARDS.hiwall; if(id==='alku' && g.position.x<130 && g.position.z>1250 && g.position.z<1470) return MF_CARDS.board; if(/^mf_flaptor/.test(id) || (id==='any96' && g.position.z>2450)) return MF_CARDS.prtable;
-      if(id==='rack' && g.position.x<160 && g.position.z>940 && g.position.z<1260) return MF_CARDS.supply; if(id==='spklocker' && g.position.x<80) return MF_CARDS.supply; if(id==='mlocker'||id==='traycab'||id==='gshelf') return MF_CARDS.locker;
+      if(id==='rack' && g.position.x<160 && g.position.z>940 && g.position.z<1260) return MF_CARDS.supply; if(id==='spklocker' && g.position.x<80) return MF_CARDS.supply; if(id==='mlocker') return MF_CARDS.locker; if(/^(traycab|gshelf|p3blackA|p3blackB|p3slock)$/.test(id)) return MF_CARDS.p3shelf;
       if(id==='lectern' && g.position.x<120 && g.position.z>1000 && g.position.z<1100) return MF_CARDS.lectern; if(id==='wb120' && g.position.z>2450 && g.position.x<130) return MF_CARDS.screen; return null; }
     return mbCard?mbCard(g):null; };
 
